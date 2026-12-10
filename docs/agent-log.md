@@ -38,6 +38,16 @@ Fill during the work. Each bullet: task -> result -> my verification/decision.
   with reason saved (DB row checked: original from server draft, actor u-staff); VN-003 verify -> still blocked (expired).
   Every input/select has a label (checked via el.labels); Tab order follows layout with visible focus ring.
   Layout fix: review page overflowed at 1024px -> grid column min-width 0 + horizontal scroll inside the form column.
+- Implementation: prompt #7 live CLI adapter -> spike first: `claude --help` (2.1.341) gives `-p`, `--output-format stream-json`
+  (+ `--verbose`), `--tools ""` (no built-ins), `--allowedTools`, `--mcp-config` + `--strict-mcp-config`, `--restricted`
+  (ignores user/project/local settings), `--disable-slash-commands`, `--no-session-persistence`, `--permission-prompts none`.
+  Help lists NO max-turns flag -> turn cap enforced in the adapter (count assistant messages in the stream, kill on > CLI_MAX_TURNS).
+  Rejected `--bare` (needs ANTHROPIC_API_KEY, no subscription login) and `--safe-mode` (would also drop our MCP server).
+  Spike run in an empty temp dir showed tools=[], mcp_servers=[], skills=[], apiKeySource=none. Built-in plugins
+  (cc-plugin-*) still load; they add no tools (tools list stays exactly our two).
+  Added dependency @modelcontextprotocol/sdk (approved). check_expiry = pure policy function, tested first (inclusive, invalid dates).
+  Adapter stops the CLI right after a successful submit_vendor_draft (saves a turn); CLI env = allowlist (no API keys, no app config);
+  draft file lives in a separate temp dir; MCP config replaced by a label in the trace (no local paths). CLI_TOOL_MODE=json not built.
 - Testing: prompt #3 tests-first -> access/pricing/credentials test files (29 new tests) written before any route/policy code;
   run shows 15 failed + 14 skipped (beforeAll failed), all from 404 routes or missing policy modules.
   One failure was a bug in my own test helper (`accept()` returned a Promise without `.expect`); fixed before committing.
@@ -60,6 +70,12 @@ Fill during the work. Each bullet: task -> result -> my verification/decision.
 - Check run (command + real output):
 
 ## Product agent notes (extractor, not coding agent)
-- Provider/model (CLI adapter, subscription, no API key):
-- Live run result vs fixture:
-- Tool chosen by model (check_expiry called? when?):
+- Provider/model (CLI adapter, subscription, no API key): Claude Code CLI 2.1.341, model claude-opus-5-5 (CLI default),
+  apiKeySource=none, prompt v2. `npm run trace:live -- VN-003` -> docs/trace.json, ~15 s, 2 turns (cap 4).
+- Live run result vs fixture: same insurance facts (DEMO-COI-003, 2026-11-30, claim "fully insured" kept separate),
+  pricing kept as estimate_range 290-420 per visit with the walkthrough qualifier (no 355 midpoint), license missing flag,
+  conflict + needs_verification flags. Flag count varies by run (5-6): wording/extra ambiguity flags are not deterministic.
+- Tool chosen by model (check_expiry called? when?): yes. Trace shows the model's own tool_use blocks:
+  turn 1 check_expiry({expires_on:"2026-11-30"}) -> {"status":"expired","days_from_as_of":-8};
+  turn 2 submit_vendor_draft(full draft) -> accepted. toolChosenByModel=true. Usage meter after runs: 5h window 1%, 7d 2%.
+  Trace usage is partial (stream events report output tokens before a message ends; result event skipped by early stop).

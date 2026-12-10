@@ -1,0 +1,320 @@
+{
+  "packet_id": "VN-003",
+  "ok": true,
+  "label": "LIVE claude-opus-5-5 + prompt v2",
+  "toolChosenByModel": true,
+  "trace": {
+    "timestamp": "2026-12-10T20:01:49.574Z",
+    "mode": "live",
+    "provider": "cli",
+    "prompt_version": "v2",
+    "model": "claude-opus-5-5",
+    "command": [
+      "claude",
+      "-p",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--tools",
+      "",
+      "--allowedTools",
+      "mcp__vendor_tools__check_expiry,mcp__vendor_tools__submit_vendor_draft",
+      "--mcp-config",
+      "<mcp-config: vendor_tools stdio server>",
+      "--strict-mcp-config",
+      "--restricted",
+      "--disable-slash-commands",
+      "--no-session-persistence",
+      "--permission-prompts",
+      "none"
+    ],
+    "cwd": "<fresh empty temp dir outside the repo>",
+    "tools_available": [
+      "mcp__vendor_tools__check_expiry",
+      "mcp__vendor_tools__submit_vendor_draft"
+    ],
+    "mcp_servers": [
+      {
+        "name": "vendor_tools",
+        "status": "connected",
+        "source": "dynamic"
+      }
+    ],
+    "turns": 2,
+    "max_turns": 4,
+    "tool_calls": [
+      {
+        "id": "toolu_01Et59jncokpdtJP9fF2PTKu",
+        "name": "mcp__vendor_tools__check_expiry",
+        "input": {
+          "expires_on": "2026-11-30"
+        },
+        "result": "{\"status\":\"expired\",\"days_from_as_of\":-8}",
+        "is_error": false
+      },
+      {
+        "id": "toolu_01NZ6FHjYCfWMMLMY2LWW4B3",
+        "name": "mcp__vendor_tools__submit_vendor_draft",
+        "input": {
+          "fields": [
+            {
+              "field": "company_name",
+              "value": "Island Clean Demo",
+              "source_quote": "Island Clean Demo.",
+              "confidence": "high"
+            },
+            {
+              "field": "contact_name",
+              "value": "Morgan Demo",
+              "source_quote": "Contact Morgan Demo",
+              "confidence": "high"
+            },
+            {
+              "field": "contact_email",
+              "value": "morgan@island-clean.example",
+              "source_quote": "morgan@island-clean.example",
+              "confidence": "high"
+            },
+            {
+              "field": "contact_phone",
+              "value": "843-555-0103",
+              "source_quote": "843-555-0103",
+              "confidence": "high"
+            },
+            {
+              "field": "category",
+              "value": "House cleaning",
+              "source_quote": "House cleaning on Harbor Island.",
+              "confidence": "high"
+            },
+            {
+              "field": "availability",
+              "value": "Weekday availability",
+              "source_quote": "Weekday availability; English.",
+              "confidence": "medium"
+            },
+            {
+              "field": "emergency_availability",
+              "value": null,
+              "source_quote": null,
+              "confidence": "low"
+            }
+          ],
+          "service_areas": [
+            {
+              "area": "Harbor Island",
+              "source_quote": "House cleaning on Harbor Island."
+            }
+          ],
+          "pricing_items": [
+            {
+              "kind": "estimate",
+              "basis": "estimate_range",
+              "amount_low": 290,
+              "amount_high": 420,
+              "unit": "per visit",
+              "applies_to": "Typical clean",
+              "qualifier_text": "final price only after walkthrough; supplies included, no stated minimum",
+              "effective_date": null,
+              "source_quote": "Typical clean estimated $290-$420 per visit, final price only after walkthrough; supplies included, no stated minimum."
+            }
+          ],
+          "credentials": [
+            {
+              "type": "insurance",
+              "evidence_ref": "DEMO-COI-003",
+              "expires_on": "2026-11-30",
+              "vendor_claim": "We are fully insured.",
+              "source_quote": "Attached synthetic insurance record DEMO-COI-003 says expires November 30, 2026."
+            }
+          ],
+          "informational": {
+            "w9_mentioned": true,
+            "agreement_mentioned": true
+          },
+          "flags": [
+            {
+              "type": "conflict",
+              "field": "credentials.insurance",
+              "message": "Vendor says they are fully insured, but the only insurance record (DEMO-COI-003) expired 2026-11-30. check_expiry returned 'expired', 8 days before the as-of date. The packet also says no renewal evidence was supplied.",
+              "source_quote": "We are fully insured. | Attached synthetic insurance record DEMO-COI-003 says expires November 30, 2026. | No current insurance renewal evidence supplied."
+            },
+            {
+              "type": "needs_verification",
+              "field": "credentials.insurance",
+              "message": "Insurance record DEMO-COI-003 was received but has not been verified. Staff need to check it and get current renewal evidence.",
+              "source_quote": "Attached synthetic insurance record DEMO-COI-003 says expires November 30, 2026."
+            },
+            {
+              "type": "missing",
+              "field": "credentials.license",
+              "message": "The packet mentions no license or license evidence.",
+              "source_quote": null
+            },
+            {
+              "type": "missing",
+              "field": "emergency_availability",
+              "message": "The packet does not say whether emergency service is available. Only weekday availability is stated.",
+              "source_quote": null
+            },
+            {
+              "type": "missing",
+              "field": "pricing_items.effective_date",
+              "message": "No effective date is given for the $290-$420 per-visit estimate.",
+              "source_quote": "Typical clean estimated $290-$420 per visit, final price only after walkthrough"
+            },
+            {
+              "type": "ambiguous",
+              "field": "availability",
+              "message": "'Weekday availability' gives no hours or specific days. 'English' looks like a service language, and there is no field for it.",
+              "source_quote": "Weekday availability; English."
+            }
+          ]
+        },
+        "result": "draft received for staff review",
+        "is_error": false
+      }
+    ],
+    "stopped": "submitted",
+    "usage_partial": {
+      "input_tokens": 4,
+      "output_tokens": 11,
+      "cache_creation_input_tokens": 477,
+      "cache_read_input_tokens": 9801
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "rateLimitType": "five_hour",
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.01,
+          "resetsAt": 1796950200,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.02,
+          "resetsAt": 1797314400,
+          "status": "allowed"
+        }
+      }
+    },
+    "result": null,
+    "toolChosenByModel": true
+  },
+  "draft_after_post_validation": {
+    "fields": [
+      {
+        "field": "company_name",
+        "value": "Island Clean Demo",
+        "source_quote": "Island Clean Demo.",
+        "confidence": "high"
+      },
+      {
+        "field": "contact_name",
+        "value": "Morgan Demo",
+        "source_quote": "Contact Morgan Demo",
+        "confidence": "high"
+      },
+      {
+        "field": "contact_email",
+        "value": "morgan@island-clean.example",
+        "source_quote": "morgan@island-clean.example",
+        "confidence": "high"
+      },
+      {
+        "field": "contact_phone",
+        "value": "843-555-0103",
+        "source_quote": "843-555-0103",
+        "confidence": "high"
+      },
+      {
+        "field": "category",
+        "value": "House cleaning",
+        "source_quote": "House cleaning on Harbor Island.",
+        "confidence": "high"
+      },
+      {
+        "field": "availability",
+        "value": "Weekday availability",
+        "source_quote": "Weekday availability; English.",
+        "confidence": "medium"
+      },
+      {
+        "field": "emergency_availability",
+        "value": null,
+        "source_quote": null,
+        "confidence": "low"
+      }
+    ],
+    "service_areas": [
+      {
+        "area": "Harbor Island",
+        "source_quote": "House cleaning on Harbor Island."
+      }
+    ],
+    "pricing_items": [
+      {
+        "kind": "estimate",
+        "basis": "estimate_range",
+        "amount_low": 290,
+        "amount_high": 420,
+        "unit": "per visit",
+        "applies_to": "Typical clean",
+        "qualifier_text": "final price only after walkthrough; supplies included, no stated minimum",
+        "effective_date": null,
+        "source_quote": "Typical clean estimated $290-$420 per visit, final price only after walkthrough; supplies included, no stated minimum."
+      }
+    ],
+    "credentials": [
+      {
+        "type": "insurance",
+        "evidence_ref": "DEMO-COI-003",
+        "expires_on": "2026-11-30",
+        "vendor_claim": "We are fully insured.",
+        "source_quote": "Attached synthetic insurance record DEMO-COI-003 says expires November 30, 2026."
+      }
+    ],
+    "informational": {
+      "w9_mentioned": true,
+      "agreement_mentioned": true
+    },
+    "flags": [
+      {
+        "type": "conflict",
+        "field": "credentials.insurance",
+        "message": "Vendor says they are fully insured, but the only insurance record (DEMO-COI-003) expired 2026-11-30. check_expiry returned 'expired', 8 days before the as-of date. The packet also says no renewal evidence was supplied.",
+        "source_quote": null
+      },
+      {
+        "type": "needs_verification",
+        "field": "credentials.insurance",
+        "message": "Insurance record DEMO-COI-003 was received but has not been verified. Staff need to check it and get current renewal evidence.",
+        "source_quote": "Attached synthetic insurance record DEMO-COI-003 says expires November 30, 2026."
+      },
+      {
+        "type": "missing",
+        "field": "credentials.license",
+        "message": "The packet mentions no license or license evidence.",
+        "source_quote": null
+      },
+      {
+        "type": "missing",
+        "field": "emergency_availability",
+        "message": "The packet does not say whether emergency service is available. Only weekday availability is stated.",
+        "source_quote": null
+      },
+      {
+        "type": "missing",
+        "field": "pricing_items.effective_date",
+        "message": "No effective date is given for the $290-$420 per-visit estimate.",
+        "source_quote": "Typical clean estimated $290-$420 per visit, final price only after walkthrough"
+      },
+      {
+        "type": "ambiguous",
+        "field": "availability",
+        "message": "'Weekday availability' gives no hours or specific days. 'English' looks like a service language, and there is no field for it.",
+        "source_quote": "Weekday availability; English."
+      }
+    ]
+  }
+}
