@@ -118,7 +118,7 @@ Fill during the work. Each bullet: task -> result -> my verification/decision.
   apiKeySource=none, prompt v2. `npm run trace:live -- VN-003` -> docs/trace.json, ~15 s, 2 turns (cap 4).
 - Live run result vs fixture: same insurance facts (DEMO-COI-003, 2026-11-30, claim "fully insured" kept separate),
   pricing kept as estimate_range 290-420 per visit with the walkthrough qualifier (no 355 midpoint), license missing flag,
-  conflict + needs_verification flags. Flag count varies by run (5-6): wording/extra ambiguity flags are not deterministic.
+  conflict + needs_verification flags. Flag count varies by run (5-7): wording/extra ambiguity flags are not deterministic.
 - Tool chosen by model (check_expiry called? when?): yes. Trace shows the model's own tool_use blocks:
   turn 1 check_expiry({expires_on:"2026-11-30"}) -> {"status":"expired","days_from_as_of":-8};
   turn 2 submit_vendor_draft(full draft) -> accepted. toolChosenByModel=true. Usage meter after runs: 5h window 1%, 7d 2%.
