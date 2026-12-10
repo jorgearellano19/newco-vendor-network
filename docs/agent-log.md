@@ -60,6 +60,11 @@ Fill during the work. Each bullet: task -> result -> my verification/decision.
   fixed: the correction is applied only if v1 kind/basis/amounts differ from it (regression test added).
   Live v1 category "House cleaning" is not a policy category -> PUT 422; script now maps it like the UI select would
   ("Cleaning") with its own reason, saved as a second correction row (live only).
+- Handoff: prompt #9 README -> written from this log, commit history and real output only. Clean clone of b7522c9
+  (Node v22.22.0, npm 10.9.4): cp .env.example .env, npm install, seed, test (66/66), typecheck (exit 0), dev (web 200,
+  login through proxy ok, unauthenticated API 401), learn, trace:live (toolChosenByModel=true) all ran. Checked that the
+  inline comments in .env.example parse to clean values with process.loadEnvFile. Clean install only added
+  `hasInstallScript` metadata to package-lock.json (harmless; not committed). Time and the rejected suggestion left as TODO for me.
 - Testing: prompt #3 tests-first -> access/pricing/credentials test files (29 new tests) written before any route/policy code;
   run shows 15 failed + 14 skipped (beforeAll failed), all from 404 routes or missing policy modules.
   One failure was a bug in my own test helper (`accept()` returned a Promise without `.expect`); fixed before committing.
@@ -77,9 +82,12 @@ Fill during the work. Each bullet: task -> result -> my verification/decision.
 - Why:
 
 ## One edit-and-check trace
-- Prompt/task:
-- Diff (file/lines):
-- Check run (command + real output):
+- Prompt/task: prompt #8 learning script; the live run showed it saved "355 is an invented midpoint" when v1 was right.
+- Diff (file/lines): server/src/learning.ts:70-79 (apply the correction only if v1 kind/basis/amounts differ);
+  server/test/learning.test.ts:40 (regression test).
+- Check run (command + real output): `npm test` -> `AssertionError: expected { field: 'pricing_items[0]', …(3) } to be null`
+  (my test setup was wrong: the script requests v1 explicitly and got the fixture mistake) -> stub returning a correct
+  draft labeled v1 -> `Test Files 7 passed (7)  Tests 66 passed (66)`.
 
 ## Product agent notes (extractor, not coding agent)
 - Provider/model (CLI adapter, subscription, no API key): Claude Code CLI 2.1.341, model claude-opus-5-5 (CLI default),
