@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { diffAgainstDraft, draftToCanonical, formatPricing, vendorToCanonical, type CanonicalBody, type PricingItem, type VendorDraft } from '@newco/shared';
 import { api, describeError } from '../api.js';
+import { Working } from '../Working.js';
 
 type Flag = VendorDraft['flags'][number];
 interface Correction { id: number; draft_id: number; prompt_version: string; field: string; original_value: any; corrected_value: any;
@@ -47,6 +48,7 @@ export function Review({ vendorId, onVendorChange }: { vendorId: string | null; 
   const [notice, setNotice] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   const [unmet, setUnmet] = useState<Unmet[] | null>(null);
   const [rerunVersion, setRerunVersion] = useState('v2');
+  const [extracting, setExtracting] = useState(false);
   const [formSource, setFormSource] = useState<'saved' | 'draft' | 'empty'>('empty');
   const [corrections, setCorrections] = useState<Correction[]>([]);
   const fail = (e: unknown) => setNotice({ kind: 'error', text: describeError(e) });
@@ -177,14 +179,15 @@ export function Review({ vendorId, onVendorChange }: { vendorId: string | null; 
     }
   };
   const rerun = async () => {
-    if (!packetId) return;
-    setNotice(null);
+    if (!packetId || extracting) return;
+    setNotice(null); setExtracting(true);
     try {
       const r = await api('POST', `/packets/${packetId}/drafts`, { prompt_version: rerunVersion });
       await loadPackets(true);
       setDraftId(r.draft_id);
       setNotice({ kind: 'ok', text: `New draft #${r.draft_id} created with prompt ${r.prompt_version} (${r.mode}).` });
     } catch (e) { fail(e); }
+    finally { setExtracting(false); }
   };
 
   const savedCred = (type: string) => vendor?.credentials?.find((c: any) => c.type === type);
@@ -194,7 +197,7 @@ export function Review({ vendorId, onVendorChange }: { vendorId: string | null; 
       <h2 id="review-h">Review (staff)</h2>
       <p>
         <label htmlFor="rv-vendor">Vendor </label>
-        <select id="rv-vendor" value={vendorId ?? ''} onChange={(e) => onVendorChange(e.target.value)}>
+        <select id="rv-vendor" disabled={extracting} value={vendorId ?? ''} onChange={(e) => onVendorChange(e.target.value)}>
           <option value="" disabled>Choose a vendor</option>
           {vendors.map((v) => <option key={v.id} value={v.id}>{v.id} {v.company_name ? `(${v.company_name})` : ''}</option>)}
         </select>
@@ -207,7 +210,7 @@ export function Review({ vendorId, onVendorChange }: { vendorId: string | null; 
       {packets.length > 0 && (
         <p>
           <label htmlFor="rv-packet">Packet </label>
-          <select id="rv-packet" value={packetId ?? ''} onChange={(e) => { const p = packets.find((x) => x.id === e.target.value)!; setPacketId(p.id); setDraftId(p.drafts.at(-1)?.id ?? null); }}>
+          <select id="rv-packet" disabled={extracting} value={packetId ?? ''} onChange={(e) => { const p = packets.find((x) => x.id === e.target.value)!; setPacketId(p.id); setDraftId(p.drafts.at(-1)?.id ?? null); }}>
             {packets.map((p) => <option key={p.id} value={p.id}>{p.id} ({p.source_type})</option>)}
           </select>
           {packet && packet.drafts.length > 0 && <>
@@ -217,10 +220,11 @@ export function Review({ vendorId, onVendorChange }: { vendorId: string | null; 
             </select></>}
           {packet && <>
             {' '}<label htmlFor="rv-rerun">Re-run with prompt </label>
-            <select id="rv-rerun" value={rerunVersion} onChange={(e) => setRerunVersion(e.target.value)}><option>v1</option><option>v2</option></select>
-            <button onClick={rerun}>Re-run extractor</button></>}
+            <select id="rv-rerun" disabled={extracting} value={rerunVersion} onChange={(e) => setRerunVersion(e.target.value)}><option>v1</option><option>v2</option></select>
+            <button onClick={rerun} disabled={extracting}>{extracting ? 'Running extractor…' : 'Re-run extractor'}</button></>}
         </p>
       )}
+      {extracting && <Working label={`Running the extractor on ${packetId} with prompt ${rerunVersion}…`} />}
 
       {packet && draft && (draft.mode === 'fixture'
         ? <p className="banner sim" role="note"><strong>SIMULATED (fixture) output</strong>, prompt {draft.prompt_version}. Not a model run.

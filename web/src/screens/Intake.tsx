@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useState } from 'react';
 import type { Me } from '@newco/shared';
 import { api, describeError } from '../api.js';
+import { Working } from '../Working.js';
 import samplePackets from '../../../fixtures/vendor_packets.json';
 import injectionPacket from '../../../fixtures/injection_packet.json';
 
@@ -66,6 +67,7 @@ export function Intake({ me, onOpenReview }: { me: Me; onOpenReview?: (vendorId:
         )}
         <button type="submit" disabled={busy || !text}>{busy ? 'Submitting…' : 'Submit packet'}</button>
       </form>
+      {busy && <Working label="Saving the packet and drafting it with the AI…" />}
 
       <div aria-live="polite" role={notice?.kind === 'error' ? 'alert' : 'status'}>
         {notice && <p className={`banner ${notice.kind}`}>{notice.kind === 'error' ? 'Problem: ' : 'Success: '}{notice.text}</p>}
