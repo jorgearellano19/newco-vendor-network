@@ -4,7 +4,7 @@
   "label": "LIVE claude-opus-5-5 + prompt v2",
   "toolChosenByModel": true,
   "trace": {
-    "timestamp": "2026-12-10T20:01:49.574Z",
+    "timestamp": "2026-12-10T21:35:33.671Z",
     "mode": "live",
     "provider": "cli",
     "prompt_version": "v2",
@@ -44,7 +44,7 @@
     "max_turns": 4,
     "tool_calls": [
       {
-        "id": "toolu_01Et59jncokpdtJP9fF2PTKu",
+        "id": "toolu_01SXyjLjkfxWnnZVKPg7ru6w",
         "name": "mcp__vendor_tools__check_expiry",
         "input": {
           "expires_on": "2026-11-30"
@@ -53,7 +53,7 @@
         "is_error": false
       },
       {
-        "id": "toolu_01NZ6FHjYCfWMMLMY2LWW4B3",
+        "id": "toolu_01FsGG8BsoYo7psNw8JAB5LR",
         "name": "mcp__vendor_tools__submit_vendor_draft",
         "input": {
           "fields": [
@@ -91,7 +91,7 @@
               "field": "availability",
               "value": "Weekday availability",
               "source_quote": "Weekday availability; English.",
-              "confidence": "medium"
+              "confidence": "high"
             },
             {
               "field": "emergency_availability",
@@ -136,38 +136,32 @@
             {
               "type": "conflict",
               "field": "credentials.insurance",
-              "message": "Vendor says they are fully insured, but the only insurance record (DEMO-COI-003) expired 2026-11-30. check_expiry returned 'expired', 8 days before the as-of date. The packet also says no renewal evidence was supplied.",
+              "message": "Vendor claims to be fully insured, but the only insurance record (DEMO-COI-003) expired on 2026-11-30. check_expiry returned 'expired' (8 days before the as-of date). The packet also says no current renewal evidence was supplied.",
               "source_quote": "We are fully insured. | Attached synthetic insurance record DEMO-COI-003 says expires November 30, 2026. | No current insurance renewal evidence supplied."
             },
             {
               "type": "needs_verification",
               "field": "credentials.insurance",
-              "message": "Insurance record DEMO-COI-003 was received but has not been verified. Staff need to check it and get current renewal evidence.",
+              "message": "Insurance record DEMO-COI-003 was received but has not been verified. It is also expired, so staff need current renewal evidence.",
               "source_quote": "Attached synthetic insurance record DEMO-COI-003 says expires November 30, 2026."
             },
             {
               "type": "missing",
-              "field": "credentials.license",
-              "message": "The packet mentions no license or license evidence.",
-              "source_quote": null
-            },
-            {
-              "type": "missing",
               "field": "emergency_availability",
-              "message": "The packet does not say whether emergency service is available. Only weekday availability is stated.",
+              "message": "The packet does not mention emergency availability. Only weekday availability is stated.",
               "source_quote": null
             },
             {
               "type": "missing",
-              "field": "pricing_items.effective_date",
-              "message": "No effective date is given for the $290-$420 per-visit estimate.",
-              "source_quote": "Typical clean estimated $290-$420 per visit, final price only after walkthrough"
+              "field": "pricing_items[0].effective_date",
+              "message": "No effective date is stated for the $290-$420 per visit estimate.",
+              "source_quote": null
             },
             {
-              "type": "ambiguous",
-              "field": "availability",
-              "message": "'Weekday availability' gives no hours or specific days. 'English' looks like a service language, and there is no field for it.",
-              "source_quote": "Weekday availability; English."
+              "type": "missing",
+              "field": "credentials.license",
+              "message": "The packet does not mention a license or license evidence.",
+              "source_quote": null
             }
           ]
         },
@@ -178,16 +172,16 @@
     "stopped": "submitted",
     "usage_partial": {
       "input_tokens": 4,
-      "output_tokens": 11,
-      "cache_creation_input_tokens": 477,
-      "cache_read_input_tokens": 9801
+      "output_tokens": 12,
+      "cache_creation_input_tokens": 2846,
+      "cache_read_input_tokens": 7424
     },
     "rate_limit": {
       "status": "allowed",
       "rateLimitType": "five_hour",
       "unifiedWindows": {
         "five_hour": {
-          "utilization": 0.01,
+          "utilization": 0.03,
           "resetsAt": 1796950200,
           "status": "allowed"
         },
@@ -237,7 +231,7 @@
         "field": "availability",
         "value": "Weekday availability",
         "source_quote": "Weekday availability; English.",
-        "confidence": "medium"
+        "confidence": "high"
       },
       {
         "field": "emergency_availability",
@@ -282,38 +276,32 @@
       {
         "type": "conflict",
         "field": "credentials.insurance",
-        "message": "Vendor says they are fully insured, but the only insurance record (DEMO-COI-003) expired 2026-11-30. check_expiry returned 'expired', 8 days before the as-of date. The packet also says no renewal evidence was supplied.",
+        "message": "Vendor claims to be fully insured, but the only insurance record (DEMO-COI-003) expired on 2026-11-30. check_expiry returned 'expired' (8 days before the as-of date). The packet also says no current renewal evidence was supplied.",
         "source_quote": null
       },
       {
         "type": "needs_verification",
         "field": "credentials.insurance",
-        "message": "Insurance record DEMO-COI-003 was received but has not been verified. Staff need to check it and get current renewal evidence.",
+        "message": "Insurance record DEMO-COI-003 was received but has not been verified. It is also expired, so staff need current renewal evidence.",
         "source_quote": "Attached synthetic insurance record DEMO-COI-003 says expires November 30, 2026."
       },
       {
         "type": "missing",
-        "field": "credentials.license",
-        "message": "The packet mentions no license or license evidence.",
-        "source_quote": null
-      },
-      {
-        "type": "missing",
         "field": "emergency_availability",
-        "message": "The packet does not say whether emergency service is available. Only weekday availability is stated.",
+        "message": "The packet does not mention emergency availability. Only weekday availability is stated.",
         "source_quote": null
       },
       {
         "type": "missing",
-        "field": "pricing_items.effective_date",
-        "message": "No effective date is given for the $290-$420 per-visit estimate.",
-        "source_quote": "Typical clean estimated $290-$420 per visit, final price only after walkthrough"
+        "field": "pricing_items[0].effective_date",
+        "message": "No effective date is stated for the $290-$420 per visit estimate.",
+        "source_quote": null
       },
       {
-        "type": "ambiguous",
-        "field": "availability",
-        "message": "'Weekday availability' gives no hours or specific days. 'English' looks like a service language, and there is no field for it.",
-        "source_quote": "Weekday availability; English."
+        "type": "missing",
+        "field": "credentials.license",
+        "message": "The packet does not mention a license or license evidence.",
+        "source_quote": null
       }
     ]
   }

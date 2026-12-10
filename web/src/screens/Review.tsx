@@ -77,8 +77,14 @@ export function Review({ vendorId, onVendorChange }: { vendorId: string | null; 
   const packet = packets.find((p) => p.id === packetId) ?? null;
   const baseline = useMemo(() => (draft ? draftToCanonical(draft.draft, draft.id) : null), [draft]);
   const changes = useMemo(() => (baseline ? diffAgainstDraft(baseline, form) : new Map()), [baseline, form]);
-  const flagsFor = (key: string) => (draft?.draft.flags ?? []).filter((f: Flag) =>
-    f.field === key || f.field.startsWith(`${key}.`) || key.startsWith(`${f.field}.`) || key.startsWith(`${f.field}[`));
+  // Flags for one row. A line key like "pricing_items[0]" gets its own flags ("pricing_items[0]", "pricing_items[0].x")
+  // plus flags that name no line ("pricing_items", "pricing_items.effective_date"), since those may apply to any line.
+  const flagsFor = (key: string) => {
+    const base = key.replace(/\[\d+\]$/, '');
+    return (draft?.draft.flags ?? []).filter((f: Flag) =>
+      f.field === key || f.field.startsWith(`${key}.`) || key.startsWith(`${f.field}.`) || key.startsWith(`${f.field}[`)
+      || (base !== key && f.field.startsWith(`${base}.`) && !f.field.includes('[')));
+  };
   const suggestion = (name: string) => draft?.draft.fields.find((f) => f.field === name);
 
   const svc = form.services[0];
@@ -293,7 +299,7 @@ export function Review({ vendorId, onVendorChange }: { vendorId: string | null; 
                 <fieldset key={i} className={changes.has(path) ? 'changed' : undefined} onFocus={() => setFocusQuote(p.source_quote || sug?.source_quote || null)}>
                   <legend>Pricing line {i + 1}</legend>
                   <p className="quote">AI suggestion: {sug ? formatPricing(sug) : '— (new line)'}</p>
-                  <table><tbody><tr><th scope="row">Flags</th><FlagCell k="pricing_items" /></tr></tbody></table>
+                  <table><tbody><tr><th scope="row">Flags</th><FlagCell k={path} /></tr></tbody></table>
                   <div className="row-actions">
                     <label htmlFor={id('kind')}>Kind <select id={id('kind')} value={p.kind} onChange={(e) => setPrice(i, { kind: e.target.value as any })}>{KINDS.map((k) => <option key={k}>{k}</option>)}</select></label>
                     <label htmlFor={id('basis')}>Basis <select id={id('basis')} value={p.basis} onChange={(e) => setPrice(i, { basis: e.target.value as any })}>{BASES.map((k) => <option key={k}>{k}</option>)}</select></label>

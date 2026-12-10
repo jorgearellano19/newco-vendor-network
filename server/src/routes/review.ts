@@ -34,7 +34,13 @@ export function reviewRoutes(db: DB, policy: Policy) {
     // Diff against the stored draft (if any). Original values always come from the server's copy.
     let changes = new Map<string, { original: unknown; corrected: unknown }>();
     let packetText = '';
-    if (body.draft_id !== null) {
+    if (body.draft_id === null) {
+      // No draft to diff against is only legitimate when none exists (extraction failed -> manual form).
+      // Otherwise omitting draft_id would skip the reason requirement and the correction log.
+      const ids = (db.prepare(`SELECT d.id FROM ai_drafts d JOIN intake_packets p ON p.id = d.packet_id
+                               WHERE p.vendor_id = ? ORDER BY d.id`).all(vendorId) as { id: number }[]).map((x) => x.id);
+      if (ids.length) return res.status(422).json({ error: 'draft_id_required', draft_ids: ids });
+    } else {
       const row = db.prepare(
         'SELECT d.draft_json, p.vendor_id, p.raw_text FROM ai_drafts d JOIN intake_packets p ON p.id = d.packet_id WHERE d.id = ?')
         .get(body.draft_id) as { draft_json: string; vendor_id: string; raw_text: string } | undefined;

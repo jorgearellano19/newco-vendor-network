@@ -21,5 +21,7 @@ Flags v1 -> v2:
   + conflict:credentials.insurance
   + missing:credentials.insurance
   + missing:pricing_items.effective_date
+  - ambiguous:pricing_items[0]
+  - ambiguous:credentials.insurance
 
 Not proven: one packet only, no eval set; the v1 fixture is a synthetic controlled mistake; live variance not measured.

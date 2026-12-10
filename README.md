@@ -7,7 +7,7 @@ Node 22, npm 10. Fixture mode needs no keys.
 cp .env.example .env
 npm install
 npm run seed             # reset DB: users, sessions, vendors (packets come in through the app)
-npm test                 # 66 tests, in-memory DB, fixture mode
+npm test                 # 74 tests, in-memory DB, fixture mode
 npm run dev              # web http://localhost:5173   api http://localhost:3001
 ```
 Optional:
@@ -52,9 +52,11 @@ Approval is blocked until every policy requirement is met. The approved list sho
   0 is rejected. Basis, qualifier, range and source quote are kept. "Quote required" has no amount.
 - One `extract()` interface (fixture + live CLI). Post-validation applies to all adapters: zod schema, and every quote must be a
   verbatim substring of the packet or the value is dropped and flagged. Failure, timeout or invalid output saves the packet with
-  `extraction_error`, and the UI shows the manual form.
+  `extraction_error`, and the UI shows the manual form. Amounts and expiry dates must also be stated in their own quote;
+  otherwise the value is kept for staff but flagged (this catches a midpoint like 355 quoted from "$290-$420").
 - The server recomputes the correction diff against its own stored draft. The client's list is never trusted for what changed
   or for `original_value`. Every changed path needs a reason; correction quotes must appear in the packet.
+  A save without `draft_id` (the manual form) is refused once the vendor has any draft, so edits can't skip the correction log.
 - Shared zod schemas and the draft-to-canonical mapping live in `shared/`, so the server, UI and tests use one definition.
 
 ## Assumptions
@@ -99,13 +101,14 @@ Browser walk-through (fixture mode): intake -> review -> approve blocked (insura
 unknown packet -> manual form; correction without a reason blocked; VN-003 stays blocked on expired insurance.
 
 **Known gaps.** The review form refills from the draft after a reload, so saved corrections do not show in the form (they are stored).
-The "effective date missing" pricing flag shows next to every pricing line. Not verified: the LIVE banner in the browser,
-a screen reader, colour contrast, narrow screens, the injection packet in the UI and in live mode.
+Pricing flags that name a line (`pricing_items[0]`) show on that line; flags that name no line
+(`pricing_items.effective_date`, as the fixtures write it) still show on every line. Not verified: a screen reader, colour contrast, narrow screens, the injection packet in the UI and in live mode.
 Live flag wording varies between runs (5-6 flags); facts and the price range were stable across the runs made.
 
 ## Learning: correction + prompt v1 -> v2 (VN-003)
 - **Before (v1, fixture, labeled CONTROLLED MISTAKE):** one `rate` of 355 per visit, a midpoint the packet never states,
-  with no walkthrough qualifier, and the "fully insured" claim accepted with no conflict flag.
+  with no walkthrough qualifier, and the "fully insured" claim accepted with no conflict flag. Post-validation now flags
+  both automatically (amount 355 and expiry 2026-11-30 are not stated in their own quotes); staff still make the correction.
 - **Correction saved** through `PUT /api/vendors/vendor-003/canonical`: `pricing_items[0]` -> estimate_range 290-420 with
   the qualifier; quote "Typical clean estimated $290-$420 per visit, final price only after walkthrough"; reason "355 is an invented
   midpoint and drops the walkthrough qualifier"; actor `u-staff`; `original_value` taken from the server's stored draft.
@@ -116,7 +119,8 @@ Live flag wording varies between runs (5-6 flags); facts and the price range wer
 - **Unproven:** one packet, no eval set, the v1 mistake is synthetic, live variance not measured.
 
 ## Unfinished + next three priorities
-Unfinished: the review form prefill from saved canonical values; per-line pricing flags; LIVE banner not seen in the browser.
+Unfinished: the review form prefill from saved canonical values; pricing flags that name no line show on every line.
+The LIVE banner was checked later in the browser (live re-run of VN-003: "LIVE model claude-opus-5-5 + prompt v2").
 1. A small eval set (10-20 synthetic packets with expected drafts) run against fixture and live, to measure v1 vs v2 for real.
 2. Review screen: load saved canonical values and corrections, and attach flags to the exact pricing line.
 3. Run live extraction in the background (job + status) instead of inside the submit request, with the timeout surfaced in the UI.
@@ -124,12 +128,13 @@ Unfinished: the review form prefill from saved canonical values; per-line pricin
 ## How coding agents helped (Claude Code; separate from the product agent)
 - **Planning/design:** critiqued the spec before coding -> raised 9 gaps (e.g. fixture lookup by text, server-side correction diff,
   re-verify on evidence change, CLI user-settings isolation) -> I approved the plan before any code.
-- **Implementation:** one step per prompt, each committed with green tests (5 -> 34 -> 44 -> 60 -> 66). The live adapter
+- **Implementation:** one step per prompt, each committed with green tests (5 -> 34 -> 44 -> 60 -> 66 -> 74). The live adapter
   started with a `claude --help` spike; flags were taken from the help, and the missing max-turns flag is handled in code.
 - **Testing:** tests were written before policy logic (step 3 was committed red). Live runs found two bugs the fixtures could not:
   a "midpoint" correction saved when v1 was already right, and a free-text category the API rejects.
 - **Review:** a browser walk-through of the happy path and blocked paths, with DB rows checked. It found a port clash
-  (the preview tool set PORT for the API) and a 1024px layout overflow, both fixed.
+  (the preview tool set PORT for the API) and a 1024px layout overflow, both fixed. A later code review found that a save
+  without `draft_id` skipped the correction log, and that invented amounts passed the quote check; both fixed test-first.
 - **Handoff:** this README was written from `docs/agent-log.md` and real command output from a clean clone; times are left for me.
 
 **Edit-and-check trace.** Task: the learning script must not store a false correction reason.

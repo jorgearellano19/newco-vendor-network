@@ -65,6 +65,19 @@ Fill during the work. Each bullet: task -> result -> my verification/decision.
   login through proxy ok, unauthenticated API 401), learn, trace:live (toolChosenByModel=true) all ran. Checked that the
   inline comments in .env.example parse to clean values with process.loadEnvFile. Clean install only added
   `hasInstallScript` metadata to package-lock.json (harmless; not committed). Time and the rejected suggestion left as TODO for me.
+- Review: code re-read against spec §4/§5/§8 + checklist (after #9) -> 2 real gaps, fixed test-first (guards.test.ts,
+  8 tests; 5 red before the fix, 3 green ones guard unchanged behaviour) -> 74/74:
+  (1) PUT canonical with draft_id null skipped the diff, so a staff save could change values with no reason/correction row.
+      Now 422 `draft_id_required` (+ the vendor's draft ids) when any draft exists; manual form still works with no drafts.
+  (2) Post-validation checked only that a quote is in the packet, not that the amount is in the quote: 355 quoted from
+      "$290-$420" passed. Now every amount must be a whole number stated in its own quote (numerals, "1,200", one..twelve)
+      and every expires_on a date stated in its quote (ISO, "November 30, 2026", "Nov 30 2026", "30 November 2026", 11/30/2026);
+      else an `ambiguous` flag. Decision: flag, not null: the value stays visible for staff (nulling would hide what the model claimed).
+  Checked: fixture v1 VN-003 now gets both flags; all v2 fixtures and a fresh live VN-003 run get none (no false positives).
+  Also checked the LIVE banner in the browser (EXTRACTOR_MODE=live, re-run VN-003 v2) -> "LIVE model claude-opus-5-5 + prompt v2".
+  Browser check of the new flag found every pricing line used the key "pricing_items", so `pricing_items[0]` flags showed on
+  no line (only in "All AI flags"). Fixed in Review.tsx: line i shows its own flags + flags naming no line. Checked in the
+  browser: v1 line 1 -> "ambiguous: Amount 355 is not stated...", v2 line 1 -> the effective-date flag.
 - Testing: prompt #3 tests-first -> access/pricing/credentials test files (29 new tests) written before any route/policy code;
   run shows 15 failed + 14 skipped (beforeAll failed), all from 404 routes or missing policy modules.
   One failure was a bug in my own test helper (`accept()` returned a Promise without `.expect`); fixed before committing.
