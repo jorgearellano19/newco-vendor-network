@@ -1,0 +1,23 @@
+{
+  "_note": "Reference shape of the single saved correction (VN-003). Real row is written by the app at review time.",
+  "draft_prompt_version": "v1",
+  "packet_id": "VN-003",
+  "field": "pricing_items[0]",
+  "original_value": {
+    "kind": "rate",
+    "basis": "per_visit",
+    "amount_low": 355,
+    "amount_high": null
+  },
+  "corrected_value": {
+    "kind": "estimate",
+    "basis": "estimate_range",
+    "amount_low": 290,
+    "amount_high": 420,
+    "qualifier_text": "final price only after walkthrough; supplies included; no stated minimum"
+  },
+  "source_quote": "Typical clean estimated $290-$420 per visit, final price only after walkthrough",
+  "reason": "Packet states an estimate range; 355 is an invented midpoint and drops the walkthrough qualifier.",
+  "actor": "u-staff",
+  "created_at": "<set at runtime>"
+}

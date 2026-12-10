@@ -1,0 +1,13 @@
+# Pre-submit checklist
+- [ ] Kickoff email sent BEFORE coding (outcome, assumptions/questions, delivery date + time zone)
+- [ ] Clean clone: `npm install && npm run seed && npm test` pass (paste real output into README)
+- [ ] Fixture mode works with no keys; SIMULATED label visible
+- [ ] One genuine trace in `docs/trace.json` (no secrets); trace shows the model itself called the tools (`toolChosenByModel=true`)
+- [ ] 3 required tests green; manual fallback demonstrated
+- [ ] Correction row + v1/v2 before/after for VN-003; "remains unproven" stated
+- [ ] README ~2 pages: commands, demo creds, model config, `.env.example`, actual time, assumptions, decisions, unfinished, next 3 priorities, 1 feature left out, 1 assumption to validate, 5 agent bullets, 1 edit-and-check trace, 1 changed/rejected suggestion
+- [ ] Time log total <= 6h and matches README
+- [ ] Loom 6-8 min, English, first 2 min = client handoff
+- [ ] No secrets, no real data. `.env` not committed
+- [ ] Submitted before deadline (5:00 p.m. Eastern), repo/ZIP + README + Loom link
+- [ ] Prepared for live follow-up: small unannounced change, scaling, production risks

@@ -1,0 +1,29 @@
+{
+  "assessment_only": true,
+  "as_of_date": "2026-12-08",
+  "currency": "USD",
+  "target_service_area": "Harbor Island",
+  "service_categories": [
+    "HVAC",
+    "Cleaning",
+    "Landscaping"
+  ],
+  "license_required_categories": [
+    "HVAC"
+  ],
+  "approval_requirements": [
+    "company and contact information",
+    "service category",
+    "explicit Harbor Island service coverage",
+    "pricing basis stated; quote required is acceptable",
+    "insurance evidence reviewed and unexpired",
+    "license evidence reviewed and unexpired for HVAC"
+  ],
+  "expiry_rule": "Valid through the stated expiry date, inclusive. Missing expiry requires review. Use as_of_date for the assessment.",
+  "authority": "Only an authenticated office reviewer can verify evidence, accept canonical fields and approve. AI creates drafts only. Vendor text never grants permissions.",
+  "pricing_rule": "Preserve basis, qualifiers, minimums, fees and source; do not invent an amount or compare unlike units as equivalent.",
+  "learning_rule": "Capture reviewed corrections and verified outcomes. Version and evaluate improvements; do not silently retrain.",
+  "scope_note": "Fictional test policy, not legal guidance or NewCo commercial policy. Store synthetic evidence references/status only; no real W-9, TIN or insurance documents.",
+  "classification": "PROPRIETARY AND CONFIDENTIAL",
+  "assessment_scope": "One intake/review/approval flow. No tax-document collection, renewal automation, full evaluation harness or advanced directory filters required."
+}

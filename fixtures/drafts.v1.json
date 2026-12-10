@@ -1,0 +1,93 @@
+{
+  "_note": "SIMULATED. CONTROLLED MISTAKE: v1 collapses the range to a midpoint (355) and accepts the insurance claim. Replace with a genuine v1 live output if the real model errs on its own.",
+  "prompt_version": "v1",
+  "controlled_mistake": true,
+  "drafts": {
+    "VN-003": {
+      "fields": [
+        {
+          "field": "company_name",
+          "value": "Island Clean Demo",
+          "source_quote": "Island Clean Demo.",
+          "confidence": "high"
+        },
+        {
+          "field": "contact_name",
+          "value": "Morgan Demo",
+          "source_quote": "Contact Morgan Demo",
+          "confidence": "high"
+        },
+        {
+          "field": "contact_email",
+          "value": "morgan@island-clean.example",
+          "source_quote": "morgan@island-clean.example",
+          "confidence": "high"
+        },
+        {
+          "field": "contact_phone",
+          "value": "843-555-0103",
+          "source_quote": "843-555-0103",
+          "confidence": "high"
+        },
+        {
+          "field": "category",
+          "value": "Cleaning",
+          "source_quote": "House cleaning",
+          "confidence": "high"
+        },
+        {
+          "field": "availability",
+          "value": "Weekday availability",
+          "source_quote": "Weekday availability",
+          "confidence": "high"
+        },
+        {
+          "field": "emergency_availability",
+          "value": null,
+          "source_quote": null,
+          "confidence": "low"
+        }
+      ],
+      "service_areas": [
+        {
+          "area": "Harbor Island",
+          "source_quote": "House cleaning on Harbor Island"
+        }
+      ],
+      "pricing_items": [
+        {
+          "kind": "rate",
+          "basis": "per_visit",
+          "amount_low": 355,
+          "amount_high": null,
+          "unit": "USD/visit",
+          "applies_to": "typical clean",
+          "qualifier_text": null,
+          "effective_date": null,
+          "source_quote": "Typical clean estimated $290-$420 per visit"
+        }
+      ],
+      "credentials": [
+        {
+          "type": "insurance",
+          "evidence_ref": "DEMO-COI-003",
+          "expires_on": "2026-11-30",
+          "vendor_claim": "fully insured",
+          "source_quote": "We are fully insured"
+        }
+      ],
+      "informational": {
+        "w9_mentioned": true,
+        "agreement_mentioned": true
+      },
+      "flags": [
+        {
+          "type": "missing",
+          "field": "emergency_availability",
+          "message": "Emergency availability not stated.",
+          "source_quote": null
+        }
+      ]
+    }
+  }
+}

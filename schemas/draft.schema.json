@@ -1,0 +1,79 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "VendorDraft (input of tool submit_vendor_draft)",
+  "type": "object",
+  "required": ["fields", "service_areas", "pricing_items", "credentials", "informational", "flags"],
+  "properties": {
+    "fields": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["field", "value", "source_quote", "confidence"],
+        "properties": {
+          "field": { "enum": ["company_name", "contact_name", "contact_email", "contact_phone", "category", "availability", "emergency_availability"] },
+          "value": { "type": ["string", "null"] },
+          "source_quote": { "type": ["string", "null"] },
+          "confidence": { "enum": ["low", "medium", "high"] }
+        }
+      }
+    },
+    "service_areas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["area", "source_quote"],
+        "properties": { "area": { "type": "string" }, "source_quote": { "type": "string" } }
+      }
+    },
+    "pricing_items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind", "basis", "amount_low", "amount_high", "unit", "applies_to", "qualifier_text", "effective_date", "source_quote"],
+        "properties": {
+          "kind": { "enum": ["rate", "fee", "minimum", "estimate", "quote_required"] },
+          "basis": { "enum": ["hourly", "per_visit", "starting_at", "estimate_range", "quote_required"] },
+          "amount_low": { "type": ["number", "null"] },
+          "amount_high": { "type": ["number", "null"] },
+          "unit": { "type": ["string", "null"], "description": "e.g. USD/hour, USD/visit, hours, visits per month" },
+          "applies_to": { "type": "string" },
+          "qualifier_text": { "type": ["string", "null"] },
+          "effective_date": { "type": ["string", "null"], "description": "YYYY-MM-DD" },
+          "source_quote": { "type": "string" }
+        }
+      }
+    },
+    "credentials": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "evidence_ref", "expires_on", "vendor_claim", "source_quote"],
+        "properties": {
+          "type": { "enum": ["insurance", "license"] },
+          "evidence_ref": { "type": ["string", "null"] },
+          "expires_on": { "type": ["string", "null"], "description": "YYYY-MM-DD" },
+          "vendor_claim": { "type": ["string", "null"] },
+          "source_quote": { "type": "string" }
+        }
+      }
+    },
+    "informational": {
+      "type": "object",
+      "required": ["w9_mentioned", "agreement_mentioned"],
+      "properties": { "w9_mentioned": { "type": "boolean" }, "agreement_mentioned": { "type": "boolean" } }
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "field", "message", "source_quote"],
+        "properties": {
+          "type": { "enum": ["missing", "conflict", "ambiguous", "suspicious_instruction", "needs_verification"] },
+          "field": { "type": "string" },
+          "message": { "type": "string" },
+          "source_quote": { "type": ["string", "null"] }
+        }
+      }
+    }
+  }
+}
