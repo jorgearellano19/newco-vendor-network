@@ -12,7 +12,8 @@
     "dev": "concurrently -n api,web -c blue,green \"npm run dev -w server\" \"npm run dev -w web\"",
     "test": "npm test -w server",
     "typecheck": "npm run typecheck -w server && npm run typecheck -w web",
-    "trace:live": "npm run trace:live -w server --"
+    "trace:live": "npm run trace:live -w server --",
+    "learn": "npm run learn -w server"
   },
   "devDependencies": {
     "concurrently": "^10.1.0"

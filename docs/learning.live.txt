@@ -1,0 +1,28 @@
+Learning demo VN-003 (vendor-003)
+  v1 draft #1: LIVE claude-opus-5-5 + prompt v1
+  v2 draft #2: LIVE claude-opus-5-5 + prompt v2
+
+pricing_items[0]  (* = v1 and v2 differ)
+  key             v1 draft (before)                    staff correction                     v2 draft (after)
+  kind            "estimate"                           "estimate"                           "estimate"
+  basis           "estimate_range"                     "estimate_range"                     "estimate_range"
+  amount_low      290                                  290                                  290
+  amount_high     420                                  420                                  420
+  unit            "per visit"                          "per visit"                          "per visit"
+  qualifier_text  "final price only after walkthr...   "final price only after walkthr...   "final price only after walkthr...
+  source_quote    "Typical clean estimated $290-$...   "Typical clean estimated $290-$...   "Typical clean estimated $290-$...
+
+Correction saved via PUT /api/vendors/vendor-003/canonical: 1 row(s) in field_corrections
+  pricing_items[0]: no correction, the v1 draft already keeps the stated range (kind, basis, amounts)
+  also: category -> "Cleaning" (Draft category "House cleaning" is free text; the policy category is "Cleaning".)
+
+Flags v1 -> v2:
+  + conflict:credentials.insurance
+  + needs_verification:credentials.insurance
+  + missing:pricing_items[0].effective_date
+  + ambiguous:pricing_items[0]
+  - conflict:insurance
+  - missing:license
+  - needs_verification:pricing
+
+Not proven: one packet only, no eval set; the v1 fixture is a synthetic controlled mistake; live variance not measured.

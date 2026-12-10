@@ -48,6 +48,18 @@ Fill during the work. Each bullet: task -> result -> my verification/decision.
   Added dependency @modelcontextprotocol/sdk (approved). check_expiry = pure policy function, tested first (inclusive, invalid dates).
   Adapter stops the CLI right after a successful submit_vendor_draft (saves a turn); CLI env = allowlist (no API keys, no app config);
   draft file lives in a separate temp dir; MCP config replaced by a label in the trace (no local paths). CLI_TOOL_MODE=json not built.
+- Implementation: prompt #8 learning flow -> `npm run learn` (server/src/learning.ts): in-process app on the dev DB with
+  PROMPT_VERSION=v1, everything over real HTTP with demo sessions: vendor C submits VN-003 -> staff PUT canonical with the
+  correction from fixtures/correction_example.json -> staff re-runs v2 via POST /packets/:id/drafts. No SQL writes.
+  Output: docs/learning.txt (fixture), docs/learning.live.txt (EXTRACTOR_MODE=live). Test learning.test.ts runs it over HTTP.
+  Fixture result: v1 rate 355 (CONTROLLED MISTAKE) -> correction row (original from server draft, u-staff) -> v2 290-420 + conflict flag.
+  LIVE finding: claude-opus-5-5 with prompt v1 did NOT make the midpoint mistake (kept 290-420 + walkthrough qualifier) and
+  already flagged the insurance conflict (field name "insurance" vs v2 "credentials.insurance"). So on this packet the v1->v2
+  improvement is shown only by the synthetic fixture; the live diff is mostly flag naming/coverage.
+  Bug caught by the live run: my first script saved the "355 is an invented midpoint" correction even when v1 was right ->
+  fixed: the correction is applied only if v1 kind/basis/amounts differ from it (regression test added).
+  Live v1 category "House cleaning" is not a policy category -> PUT 422; script now maps it like the UI select would
+  ("Cleaning") with its own reason, saved as a second correction row (live only).
 - Testing: prompt #3 tests-first -> access/pricing/credentials test files (29 new tests) written before any route/policy code;
   run shows 15 failed + 14 skipped (beforeAll failed), all from 404 routes or missing policy modules.
   One failure was a bug in my own test helper (`accept()` returned a Promise without `.expect`); fixed before committing.

@@ -1,0 +1,25 @@
+Learning demo VN-003 (vendor-003)
+  v1 draft #1: SIMULATED (fixture), CONTROLLED MISTAKE
+  v2 draft #2: SIMULATED (fixture)
+
+pricing_items[0]  (* = v1 and v2 differ)
+  key             v1 draft (before)                    staff correction                     v2 draft (after)
+* kind            "rate"                               "estimate"                           "estimate"
+* basis           "per_visit"                          "estimate_range"                     "estimate_range"
+* amount_low      355                                  290                                  290
+* amount_high     null                                 420                                  420
+  unit            "USD/visit"                          "USD/visit"                          "USD/visit"
+* qualifier_text  null                                 "final price only after walkthr...   "final price only after walkthr...
+* source_quote    "Typical clean estimated $290-$...   "Typical clean estimated $290-$...   "Typical clean estimated $290-$...
+
+Correction saved via PUT /api/vendors/vendor-003/canonical: 1 row(s) in field_corrections
+  field: pricing_items[0]
+  reason: Packet states an estimate range; 355 is an invented midpoint and drops the walkthrough qualifier.
+  source_quote: "Typical clean estimated $290-$420 per visit, final price only after walkthrough"
+
+Flags v1 -> v2:
+  + conflict:credentials.insurance
+  + missing:credentials.insurance
+  + missing:pricing_items.effective_date
+
+Not proven: one packet only, no eval set; the v1 fixture is a synthetic controlled mistake; live variance not measured.
