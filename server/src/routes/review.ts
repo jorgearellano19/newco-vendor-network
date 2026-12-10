@@ -48,6 +48,12 @@ export function reviewRoutes(db: DB, policy: Policy) {
       packetText = row.raw_text;
       changes = diffAgainstDraft(draftToCanonical(VendorDraft.parse(JSON.parse(row.draft_json)), body.draft_id), body);
     }
+    // A change already logged for this draft with the same corrected value (a re-save) needs no new reason or row.
+    const lastLogged = db.prepare('SELECT corrected_value FROM field_corrections WHERE draft_id = ? AND field = ? ORDER BY id DESC LIMIT 1');
+    for (const [field, v] of changes) {
+      const row = lastLogged.get(body.draft_id, field) as { corrected_value: string } | undefined;
+      if (row && row.corrected_value === JSON.stringify(v.corrected)) changes.delete(field);
+    }
     const byField = new Map(body.corrections.map((c) => [c.field, c]));
     const missingReason = [...changes.keys()].filter((f) => !byField.get(f)?.reason);
     if (missingReason.length) return res.status(422).json({ error: 'reason_required', fields: missingReason });
@@ -103,6 +109,15 @@ export function reviewRoutes(db: DB, policy: Policy) {
       }
     })();
     res.json({ vendor: loadVendor(db, vendorId, policy), corrections_saved: changes.size });
+  });
+
+  // Correction log for the review screen (staff only; vendors never see drafts or corrections).
+  r.get('/vendors/:id/corrections', requireStaff, guard, (req, res) => {
+    const rows = db.prepare(`SELECT c.id, c.draft_id, d.prompt_version, c.field, c.original_value, c.corrected_value, c.source_quote,
+                                    c.reason, c.actor_id, c.created_at
+                               FROM field_corrections c JOIN ai_drafts d ON d.id = c.draft_id JOIN intake_packets p ON p.id = d.packet_id
+                              WHERE p.vendor_id = ? ORDER BY c.id`).all(req.params.id) as any[];
+    res.json(rows.map((r) => ({ ...r, original_value: JSON.parse(r.original_value), corrected_value: JSON.parse(r.corrected_value) })));
   });
 
   r.post('/vendors/:id/credentials/:type/verify', requireStaff, guard, (req, res) => {

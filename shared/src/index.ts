@@ -3,6 +3,7 @@ export * from './draft.js';
 export * from './canonical.js';
 export * from './diff.js';
 export * from './format.js';
+export * from './saved.js';
 
 export type Role = 'vendor' | 'staff';
 

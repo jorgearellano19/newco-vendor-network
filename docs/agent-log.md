@@ -78,6 +78,17 @@ Fill during the work. Each bullet: task -> result -> my verification/decision.
   Browser check of the new flag found every pricing line used the key "pricing_items", so `pricing_items[0]` flags showed on
   no line (only in "All AI flags"). Fixed in Review.tsx: line i shows its own flags + flags naming no line. Checked in the
   browser: v1 line 1 -> "ambiguous: Amount 355 is not stated...", v2 line 1 -> the effective-date flag.
+- Implementation: post-review items 1-5 -> 80/80.
+  `npm run demo:prep` (reset + VN-003 learning data + injection packet, all via API; refuses if the API is running, since a
+  running server keeps the deleted DB file open). seed.ts now shares resetDb() with it.
+  LIVE banner lists the tools the model called (from the stored trace). "Mark verified" disabled while ref/expiry edits are unsaved.
+  Review form shows the saved record: shared vendorToCanonical() (round-trip test: PUT body == vendorToCanonical(GET vendor)).
+  Bug found while designing it: every save re-diffs against the draft, so re-saving a logged correction asked for the reason again
+  and would have written a duplicate row (test was red with 422). Fix: skip a change whose last logged corrected_value for that
+  draft+field is identical. New staff-only GET /vendors/:id/corrections + "Correction log" table (recording no longer needs sqlite3).
+  Browser check (demo:prep, live mode): v1 draft shows saved 290-420 as "Changed, already logged"; re-save -> 0 corrections, log
+  stays 1; editing insurance expiry disables verify with "Evidence edited: Accept fields first."; live re-run banner lists
+  check_expiry -> submit_vendor_draft. Against v2 the insurance row shows as changed (saved record came from v1's shorter quote): correct.
 - Testing: prompt #3 tests-first -> access/pricing/credentials test files (29 new tests) written before any route/policy code;
   run shows 15 failed + 14 skipped (beforeAll failed), all from 404 routes or missing policy modules.
   One failure was a bug in my own test helper (`accept()` returned a Promise without `.expect`); fixed before committing.

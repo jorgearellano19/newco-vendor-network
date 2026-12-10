@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { diffAgainstDraft, draftToCanonical, formatPricing, type CanonicalBody, type PricingItem, type VendorDraft } from '@newco/shared';
+import { diffAgainstDraft, draftToCanonical, formatPricing, vendorToCanonical, type CanonicalBody, type PricingItem, type VendorDraft } from '@newco/shared';
 import { api, describeError } from '../api.js';
 
 type Flag = VendorDraft['flags'][number];
+interface Correction { id: number; draft_id: number; prompt_version: string; field: string; original_value: any; corrected_value: any;
+  source_quote: string | null; reason: string; actor_id: string; created_at: string }
 interface DraftSummary { id: number; mode: string; prompt_version: string; model: string | null; simulated: boolean; controlled_mistake: boolean }
 interface PacketRow { id: string; source_type: string; raw_text: string; created_at: string; extraction_error: string | null; drafts: DraftSummary[] }
 interface DraftDetail extends DraftSummary { packet_id: string; draft: VendorDraft; trace: any }
@@ -45,6 +47,8 @@ export function Review({ vendorId, onVendorChange }: { vendorId: string | null; 
   const [notice, setNotice] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   const [unmet, setUnmet] = useState<Unmet[] | null>(null);
   const [rerunVersion, setRerunVersion] = useState('v2');
+  const [formSource, setFormSource] = useState<'saved' | 'draft' | 'empty'>('empty');
+  const [corrections, setCorrections] = useState<Correction[]>([]);
   const fail = (e: unknown) => setNotice({ kind: 'error', text: describeError(e) });
 
   useEffect(() => {
@@ -52,7 +56,11 @@ export function Review({ vendorId, onVendorChange }: { vendorId: string | null; 
     api('GET', '/policy').then((p) => setCategories(p.service_categories)).catch(fail);
   }, []);
 
-  const loadVendor = useCallback(() => { if (vendorId) api('GET', `/vendors/${vendorId}`).then(setVendor).catch(fail); }, [vendorId]);
+  const loadVendor = useCallback(() => {
+    if (!vendorId) return;
+    api('GET', `/vendors/${vendorId}`).then(setVendor).catch(fail);
+    api<Correction[]>('GET', `/vendors/${vendorId}/corrections`).then(setCorrections).catch(fail);
+  }, [vendorId]);
   const loadPackets = useCallback(async (keepSelection = false) => {
     if (!vendorId) return;
     const res = await api<{ packets: PacketRow[] }>('GET', `/vendors/${vendorId}/packets`);
@@ -67,12 +75,24 @@ export function Review({ vendorId, onVendorChange }: { vendorId: string | null; 
 
   useEffect(() => { setNotice(null); setUnmet(null); loadVendor(); loadPackets().catch(fail); }, [loadVendor, loadPackets]);
 
-  // Load the selected draft (or reset to the empty manual form).
+  // Load the selected draft. The form shows the SAVED record when staff already accepted fields (so a reload keeps
+  // their corrections); otherwise the draft, or the empty manual form. The diff baseline is always the draft.
   useEffect(() => {
     setReasons({}); setUnmet(null); setFocusQuote(null);
-    if (draftId === null) { setDraft(null); setForm(structuredClone(EMPTY)); return; }
-    api<DraftDetail>('GET', `/drafts/${draftId}`).then((d) => { setDraft(d); setForm(draftToCanonical(d.draft, d.id)); }).catch(fail);
-  }, [draftId]);
+    if (!vendorId) return;
+    const vendorP = api<any>('GET', `/vendors/${vendorId}`);
+    const draftP = draftId === null ? Promise.resolve(null) : api<DraftDetail>('GET', `/drafts/${draftId}`);
+    let current = true; // ignore a slower response after the vendor or draft selection changed
+    Promise.all([vendorP, draftP]).then(([v, d]) => {
+      if (!current) return;
+      setVendor(v); setDraft(d);
+      const saved = vendorToCanonical(v, d?.id ?? null);
+      if (saved) { setForm(saved); setFormSource('saved'); }
+      else if (d) { setForm(draftToCanonical(d.draft, d.id)); setFormSource('draft'); }
+      else { setForm(structuredClone(EMPTY)); setFormSource('empty'); }
+    }).catch(fail);
+    return () => { current = false; };
+  }, [draftId, vendorId]);
 
   const packet = packets.find((p) => p.id === packetId) ?? null;
   const baseline = useMemo(() => (draft ? draftToCanonical(draft.draft, draft.id) : null), [draft]);
@@ -98,8 +118,15 @@ export function Review({ vendorId, onVendorChange }: { vendorId: string | null; 
     const fl = flagsFor(k);
     return <td className="flag">{fl.length === 0 ? '—' : fl.map((f, i) => <div key={i}><strong>{f.type}</strong>: {f.message}</div>)}</td>;
   };
+  // A change already in the log for this draft with the same corrected value needs no new reason (server skips it too).
+  const logged = (path: string) => {
+    const last = corrections.filter((c) => c.draft_id === draft?.id && c.field === path).at(-1);
+    return last && JSON.stringify(last.corrected_value) === JSON.stringify(changes.get(path)?.corrected) ? last : undefined;
+  };
   const reasonCell = (path: string, label: string) => {
     if (!changes.has(path)) return <td>{draft ? 'unchanged' : '—'}</td>;
+    const done = logged(path);
+    if (done) return <td><strong>Changed, already logged</strong><div className="quote">{done.reason} ({done.actor_id})</div></td>;
     const r = reasons[path] ?? { reason: '', quote: '' };
     const set = (patch: Partial<typeof r>) => setReasons((x) => ({ ...x, [path]: { ...r, ...patch } }));
     return (
@@ -116,17 +143,18 @@ export function Review({ vendorId, onVendorChange }: { vendorId: string | null; 
   // ---- actions ----
   const accept = async () => {
     setNotice(null); setUnmet(null);
-    const missing = [...changes.keys()].filter((p) => !reasons[p]?.reason.trim());
+    const missing = [...changes.keys()].filter((p) => !logged(p) && !reasons[p]?.reason.trim());
     if (missing.length) return setNotice({ kind: 'error', text: `A reason is required for changed values: ${missing.join(', ')}` });
     const body: CanonicalBody = {
       ...form,
-      corrections: [...changes.entries()].map(([field, v]) => ({
+      corrections: [...changes.entries()].filter(([field]) => !logged(field)).map(([field, v]) => ({
         field, original_value: v.original, corrected_value: v.corrected, source_quote: str(reasons[field]?.quote ?? ''), reason: reasons[field].reason,
       })),
     };
     try {
       const res = await api('PUT', `/vendors/${vendorId}/canonical`, body);
-      setVendor(res.vendor);
+      setVendor(res.vendor); setFormSource('saved'); setReasons({});
+      api<Correction[]>('GET', `/vendors/${vendorId}/corrections`).then(setCorrections).catch(fail);
       setNotice({ kind: 'ok', text: `Fields accepted. ${res.corrections_saved} correction(s) recorded. Vendor status: ${res.vendor.status.replace('_', ' ')}.` });
     } catch (e) { fail(e); }
   };
@@ -198,7 +226,10 @@ export function Review({ vendorId, onVendorChange }: { vendorId: string | null; 
         ? <p className="banner sim" role="note"><strong>SIMULATED (fixture) output</strong>, prompt {draft.prompt_version}. Not a model run.
             {draft.controlled_mistake && <> <strong>CONTROLLED MISTAKE</strong>: planted for the learning demo.</>}</p>
         : <p className="banner live" role="note"><strong>LIVE model {draft.model ?? '(default)'} + prompt {draft.prompt_version}</strong>
-            {draft.trace?.toolChosenByModel === false && <> . Tool choice NOT demonstrated (JSON fallback).</>}</p>)}
+            {draft.trace?.toolChosenByModel === false && <> . Tool choice NOT demonstrated (JSON fallback).</>}
+            {draft.trace?.toolChosenByModel === true && Array.isArray(draft.trace.trace?.tool_calls) && <>
+              {' '}Tools the model chose to call: {draft.trace.trace.tool_calls
+                .map((c: { name: string; is_error?: boolean }) => `${c.name.replace(/^mcp__vendor_tools__/, '')}${c.is_error ? ' (error)' : ''}`).join(' → ')}.</>}</p>)}
       {packet?.extraction_error && !draft && (
         <p className="banner error" role="alert"><strong>AI extraction failed</strong>: {packet.extraction_error}. Enter the fields manually below.</p>)}
 
@@ -209,6 +240,11 @@ export function Review({ vendorId, onVendorChange }: { vendorId: string | null; 
         {unmet && <div className="banner error"><strong>Approval blocked. Unmet requirements:</strong>
           <ul>{unmet.map((u, i) => <li key={i}><strong>{u.code}</strong>: {u.message}</li>)}</ul></div>}
       </div>
+
+      {packet && formSource === 'saved' && vendor && (
+        <p className="banner sim" role="note">The form shows the <strong>saved record</strong> (accepted by {vendor.fields_accepted_by} at {vendor.fields_accepted_at}).
+          The AI suggestion columns show draft {draft ? `#${draft.id}` : '(none)'}; differences from it are marked as changes.
+          {draft && <> <button onClick={() => { setForm(draftToCanonical(draft.draft, draft.id)); setFormSource('draft'); setReasons({}); }}>Reset form to draft #{draft.id}</button></>}</p>)}
 
       {packet && (
         <div className="review">
@@ -334,7 +370,14 @@ export function Review({ vendorId, onVendorChange }: { vendorId: string | null; 
                       <td><label className="sr-only" htmlFor={`c-${c.type}-exp`}>{c.type} expires on</label><input id={`c-${c.type}-exp`} type="date" value={c.expires_on ?? ''} onChange={(e) => setCred(i, { expires_on: str(e.target.value) })} /></td>
                       <td><label className="sr-only" htmlFor={`c-${c.type}-claim`}>{c.type} vendor claim</label><input id={`c-${c.type}-claim`} size={12} value={c.vendor_claim ?? ''} onChange={(e) => setCred(i, { vendor_claim: str(e.target.value) })} /></td>
                       <td><strong>{saved?.status ?? 'not saved yet'}</strong>{saved?.verified_by && <div className="quote">verified by {saved.verified_by}</div>}</td>
-                      <td><button disabled={!saved} onClick={() => verify(c.type)}>Mark {c.type} verified</button></td>
+                      <td>{(() => {
+                        // Verify acts on the SAVED evidence. Same rule as the server: ref or expiry edits must be saved first.
+                        const unsaved = !!saved && (saved.evidence_ref !== c.evidence_ref || saved.expires_on !== c.expires_on);
+                        return <>
+                          <button disabled={!saved || unsaved} aria-describedby={unsaved ? `c-${c.type}-unsaved` : undefined} onClick={() => verify(c.type)}>Mark {c.type} verified</button>
+                          {unsaved && <div id={`c-${c.type}-unsaved`} className="quote">Evidence edited: Accept fields first.</div>}
+                        </>;
+                      })()}</td>
                       {reasonCell(`credentials.${c.type}`, `${c.type} credential`)}
                     </tr>
                   );
@@ -355,6 +398,22 @@ export function Review({ vendorId, onVendorChange }: { vendorId: string | null; 
               <button onClick={accept}>Accept fields{changes.size ? ` (${changes.size} change${changes.size > 1 ? 's' : ''})` : ''}</button>
               <button onClick={approve}>Approve vendor</button>
             </div>
+
+            <h3>Correction log ({corrections.length})</h3>
+            {corrections.length === 0 ? <p>No corrections recorded for this vendor.</p> : (
+              <table>
+                <thead><tr><th scope="col">Draft</th><th scope="col">Field</th><th scope="col">AI value (before)</th><th scope="col">Corrected</th><th scope="col">Reason and quote</th><th scope="col">By, when</th></tr></thead>
+                <tbody>{corrections.map((c) => {
+                  const show = (v: any) => (v && typeof v === 'object' && 'basis' in v ? formatPricing(v) : v === null ? '—' : typeof v === 'object' ? JSON.stringify(v) : String(v));
+                  return (
+                    <tr key={c.id}>
+                      <td>#{c.draft_id} ({c.prompt_version})</td><th scope="row">{c.field}</th>
+                      <td>{show(c.original_value)}</td><td>{show(c.corrected_value)}</td>
+                      <td>{c.reason}{c.source_quote && <div className="quote">"{c.source_quote}"</div>}</td>
+                      <td>{c.actor_id}<div className="quote">{c.created_at}</div></td>
+                    </tr>);
+                })}</tbody>
+              </table>)}
           </div>
         </div>
       )}

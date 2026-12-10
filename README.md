@@ -7,11 +7,12 @@ Node 22, npm 10. Fixture mode needs no keys.
 cp .env.example .env
 npm install
 npm run seed             # reset DB: users, sessions, vendors (packets come in through the app)
-npm test                 # 74 tests, in-memory DB, fixture mode
+npm test                 # 80 tests, in-memory DB, fixture mode
 npm run dev              # web http://localhost:5173   api http://localhost:3001
 ```
 Optional:
 ```bash
+npm run demo:prep                  # recording setup: reset DB + VN-003 learning data + injection packet (stop dev first)
 npm run learn                      # VN-003: v1 draft -> staff correction via API -> v2 draft; writes docs/learning.txt
 npm run trace:live -- VN-003       # live model run (Claude subscription via the CLI); writes docs/trace.json
 EXTRACTOR_MODE=live npm run learn  # same learning flow with real model runs; writes docs/learning.live.txt
@@ -57,6 +58,9 @@ Approval is blocked until every policy requirement is met. The approved list sho
 - The server recomputes the correction diff against its own stored draft. The client's list is never trusted for what changed
   or for `original_value`. Every changed path needs a reason; correction quotes must appear in the packet.
   A save without `draft_id` (the manual form) is refused once the vendor has any draft, so edits can't skip the correction log.
+  Re-saving a change already logged for that draft (same corrected value) needs no new reason and writes no duplicate row.
+- The review form shows the saved record after staff accepted fields (the AI suggestion columns still show the draft), plus the
+  correction log (staff-only `GET /api/vendors/:id/corrections`). "Mark verified" is disabled while evidence edits are unsaved.
 - Shared zod schemas and the draft-to-canonical mapping live in `shared/`, so the server, UI and tests use one definition.
 
 ## Assumptions
@@ -100,8 +104,7 @@ extractor failure/timeout and the manual fallback, quote verification, the CLI c
 Browser walk-through (fixture mode): intake -> review -> approve blocked (insurance + license unverified) -> verify -> approved;
 unknown packet -> manual form; correction without a reason blocked; VN-003 stays blocked on expired insurance.
 
-**Known gaps.** The review form refills from the draft after a reload, so saved corrections do not show in the form (they are stored).
-Pricing flags that name a line (`pricing_items[0]`) show on that line; flags that name no line
+**Known gaps.** Pricing flags that name a line (`pricing_items[0]`) show on that line; flags that name no line
 (`pricing_items.effective_date`, as the fixtures write it) still show on every line. Not verified: a screen reader, colour contrast, narrow screens, the injection packet in the UI and in live mode.
 Live flag wording varies between runs (5-6 flags); facts and the price range were stable across the runs made.
 
@@ -119,16 +122,17 @@ Live flag wording varies between runs (5-6 flags); facts and the price range wer
 - **Unproven:** one packet, no eval set, the v1 mistake is synthetic, live variance not measured.
 
 ## Unfinished + next three priorities
-Unfinished: the review form prefill from saved canonical values; pricing flags that name no line show on every line.
-The LIVE banner was checked later in the browser (live re-run of VN-003: "LIVE model claude-opus-5-5 + prompt v2").
+Unfinished: pricing flags that name no line show on every line; live extraction runs inside the submit request (up to 90 s).
+Checked in the browser later: the LIVE banner ("LIVE model claude-opus-5-5 + prompt v2. Tools the model chose to call:
+check_expiry → submit_vendor_draft."), saved values after reload, "already logged" corrections, and verify blocked on unsaved edits.
 1. A small eval set (10-20 synthetic packets with expected drafts) run against fixture and live, to measure v1 vs v2 for real.
-2. Review screen: load saved canonical values and corrections, and attach flags to the exact pricing line.
-3. Run live extraction in the background (job + status) instead of inside the submit request, with the timeout surfaced in the UI.
+2. Run live extraction in the background (job + status) instead of inside the submit request, with the timeout surfaced in the UI.
+3. Real authentication and a hosted database before any real vendor data (demo login is a session picker).
 
 ## How coding agents helped (Claude Code; separate from the product agent)
 - **Planning/design:** critiqued the spec before coding -> raised 9 gaps (e.g. fixture lookup by text, server-side correction diff,
   re-verify on evidence change, CLI user-settings isolation) -> I approved the plan before any code.
-- **Implementation:** one step per prompt, each committed with green tests (5 -> 34 -> 44 -> 60 -> 66 -> 74). The live adapter
+- **Implementation:** one step per prompt, each committed with green tests (5 -> 34 -> 44 -> 60 -> 66 -> 74 -> 80). The live adapter
   started with a `claude --help` spike; flags were taken from the help, and the missing max-turns flag is handled in code.
 - **Testing:** tests were written before policy logic (step 3 was committed red). Live runs found two bugs the fixtures could not:
   a "midpoint" correction saved when v1 was already right, and a free-text category the API rejects.

@@ -13,7 +13,8 @@
     "test": "npm test -w server",
     "typecheck": "npm run typecheck -w server && npm run typecheck -w web",
     "trace:live": "npm run trace:live -w server --",
-    "learn": "npm run learn -w server"
+    "learn": "npm run learn -w server",
+    "demo:prep": "npm run demo:prep -w server"
   },
   "devDependencies": {
     "concurrently": "^10.1.0"
