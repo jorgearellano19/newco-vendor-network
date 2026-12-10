@@ -101,9 +101,11 @@ Fill during the work. Each bullet: task -> result -> my verification/decision.
 - Handoff:
 
 ## Suggestion I changed or rejected
-- Agent suggested:
-- I decided:
-- Why:
+- Agent suggested: do post-review items 1-4 (clean-clone rerun, demo:prep, tool calls in the LIVE banner, block verify on
+  unsaved edits), then check the time log before item 5 (review form shows the saved record after a reload).
+- I decided: do items 1-5 together.
+- Why: the reload gap was the one a reviewer would hit first. Result: building it exposed a re-save bug (reason asked again,
+  duplicate correction row); saved.test.ts went red (422), fixed, then checked in the browser.
 
 ## One edit-and-check trace
 - Prompt/task: prompt #8 learning script; the live run showed it saved "355 is an invented midpoint" when v1 was right.

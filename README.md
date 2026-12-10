@@ -136,4 +136,7 @@ Unfinished: the AI call runs inside the submit request (up to 90 s); price flags
 failed with `AssertionError: expected { field: 'pricing_items[0]', …(3) } to be null` (my test setup requested v1, so the planted
 mistake came back); with a stub returning a correct v1 draft: `Tests 66 passed (66)`.
 
-**Suggestion I changed or rejected:** **TODO (Jorge)**.
+**Suggestion I changed:** the agent suggested stopping after four small fixes and checking my time budget before fixing the
+review form's reload behaviour (it showed the AI draft, not the saved record). I decided to do it, because it was the gap a
+reviewer would hit first. It paid off: building it exposed a re-save bug (reason asked again, duplicate correction row),
+caught by a failing test and fixed.
