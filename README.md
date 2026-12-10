@@ -76,27 +76,36 @@ The access rules and the vendor intake screen depend on it.
 ## Left out on purpose
 Renewal reminders for expiring credentials: outside the single workflow; needs scheduling and notification decisions.
 
-## Verified results (real output, clean clone of commit b7522c9, Node v22.22.0, npm 10.9.4)
+## Verified results (real output, clean clone of commit 89c550d, Node v22.22.0, npm 10.9.4)
 ```
+$ cp .env.example .env && npm install       -> found 0 vulnerabilities
 $ npm run seed
-Seeded .../clean-clone/data/app.db: users=4 sessions=4 vendors=3 intake_packets=0
+Seeded .../clean-clone2/data/app.db: users=4 sessions=4 vendors=3 intake_packets=0
 $ npm test
- Test Files  7 passed (7)
-      Tests  66 passed (66)
+ Test Files  9 passed (9)
+      Tests  80 passed (80)
 $ npm run typecheck                         -> exit 0
+$ npm run demo:prep
+VN-003: draft #1 (v1, controlled mistake), 1 correction saved, draft #2 (v2)
+VN-001-INJ: submitted by vendor A (VN-001-INJ)
+Ready: users=4 sessions=4 vendors=3 intake_packets=2. Next: npm run dev
 $ npm run dev                               -> [api] API on http://localhost:3001   [web] Local: http://localhost:5173/
   GET  http://localhost:5173/               -> 200
-  POST /api/demo-login (through web proxy)  -> token returned;  GET /api/vendors without session -> 401
+  GET  /api/vendors/vendor-003/corrections (staff, via web proxy)
+       -> [{"field":"pricing_items[0]","before":355,"after":[290,420],"actor_id":"u-staff"}]
+  GET  /api/vendors without session         -> 401
 $ npm run learn
-  v1 draft #1: SIMULATED (fixture), CONTROLLED MISTAKE
-  v2 draft #2: SIMULATED (fixture)
+  v1 draft #4: SIMULATED (fixture), CONTROLLED MISTAKE
+  v2 draft #5: SIMULATED (fixture)
 * amount_low      355       290       290
 Correction saved via PUT /api/vendors/vendor-003/canonical: 1 row(s) in field_corrections
 $ npm run trace:live -- VN-003
 ok: VN-003 model=claude-opus-5-5 prompt=v2 toolChosenByModel=true
 tool calls: check_expiry -> submit_vendor_draft
-flags after post-validation: 5; saved docs/trace.json
+flags after post-validation: 7; saved docs/trace.json
 ```
+(`learn` ran after `demo:prep` without a reseed, hence drafts #4/#5. The only change `npm install` made in the clone was a
+`hasInstallScript` line in package-lock.json.)
 Tests cover access (vendor isolation, roles, injection packet and extra body keys cannot set vendor_id, role, status or verification), pricing (no invented or zero amounts, ranges,
 quote_required), credentials (derived status, inclusive expiry, evidence received is not verified), approval requirements,
 extractor failure/timeout and the manual fallback, quote verification, the CLI command/env/trace parser, and the learning flow over HTTP.
@@ -106,7 +115,7 @@ unknown packet -> manual form; correction without a reason blocked; VN-003 stays
 
 **Known gaps.** Pricing flags that name a line (`pricing_items[0]`) show on that line; flags that name no line
 (`pricing_items.effective_date`, as the fixtures write it) still show on every line. Not verified: a screen reader, colour contrast, narrow screens, the injection packet in the UI and in live mode.
-Live flag wording varies between runs (5-6 flags); facts and the price range were stable across the runs made.
+Live flag wording varies between runs (5-7 flags); facts and the price range were stable across the runs made.
 
 ## Learning: correction + prompt v1 -> v2 (VN-003)
 - **Before (v1, fixture, labeled CONTROLLED MISTAKE):** one `rate` of 355 per visit, a midpoint the packet never states,
