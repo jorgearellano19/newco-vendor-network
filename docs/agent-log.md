@@ -9,6 +9,16 @@ Fill during the work. Each bullet: task -> result -> my verification/decision.
   (so seed resets by deleting the DB file); demo-login accepts any seeded user, UI will list only a/b/staff;
   vendor routes check ownership (403) before existence (404); .env loaded with Node's process.loadEnvFile (no dotenv).
   Installed: TypeScript 7, Vitest 5, Express 5, Vite 8, zod 4 (latest at install time).
+- Implementation: prompt #4 policy + routes (fixture extractor pulled forward from #5 so API tests could pass) -> 34/34 green.
+  Decisions: zod VendorDraft + CanonicalBody + draftToCanonical live in shared/ (server diff, UI prefill and tests use one mapping);
+  canonical validation errors -> 422; amounts must be > 0 when present (0 never a placeholder); categories must match policy on save;
+  server diffs submission vs stored draft and requires a reason per changed path, original_value from the DB copy;
+  correction source_quote must be verbatim in the packet; evidence_ref/expires_on change clears verification;
+  any PUT canonical after approval resets to in_review; fixture adapter finds drafts by exact packet text;
+  packet id = fixture id when text matches a fixture of the same vendor (-r2 on resubmit), else PKT-0001;
+  vendors get `draft_created` but no draft_id; audit timestamps via clock.ts only (policy uses as_of_date).
+  Added `VN-001-INJ` draft to fixtures/drafts.v2.json (VN-001 + suspicious_instruction flag).
+  Check: throwaway probe test confirmed each 422 fails for the intended reason (zero amount, missing reason), then deleted.
 - Testing: prompt #3 tests-first -> access/pricing/credentials test files (29 new tests) written before any route/policy code;
   run shows 15 failed + 14 skipped (beforeAll failed), all from 404 routes or missing policy modules.
   One failure was a bug in my own test helper (`accept()` returned a Promise without `.expect`); fixed before committing.

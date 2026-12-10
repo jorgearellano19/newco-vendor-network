@@ -3,6 +3,8 @@ import request from 'supertest';
 import { openDb } from '../src/db/index.js';
 import { seedDb } from '../src/seedData.js';
 import { createApp } from '../src/app.js';
+import { draftToCanonical, type CanonicalBody } from '@newco/shared';
+export type { CanonicalBody };
 
 const fixture = (name: string) => JSON.parse(fs.readFileSync(new URL(`../../fixtures/${name}`, import.meta.url), 'utf8'));
 
@@ -59,36 +61,4 @@ export function makeTestApp() {
 export interface DraftResponse {
   id: number; packet_id: string; mode: 'fixture' | 'live'; prompt_version: string;
   simulated: boolean; controlled_mistake: boolean; draft: any;
-}
-
-export interface CanonicalBody {
-  draft_id: number | null;
-  fields: { company_name: string | null; contact_name: string | null; contact_email: string | null;
-    contact_phone: string | null; w9_received: boolean; agreement_accepted: boolean };
-  service_areas: { area: string; source_quote: string | null }[];
-  services: { category: string; availability_text: string | null; emergency: string; pricing_items: any[] }[];
-  credentials: { type: string; evidence_ref: string | null; expires_on: string | null; vendor_claim: string | null; source_quote: string | null }[];
-  corrections: { field: string; original_value: unknown; corrected_value: unknown; source_quote: string | null; reason: string }[];
-}
-
-/**
- * Draft -> PUT canonical body, unchanged values (so no corrections are required).
- * One draft = one service (approved plan). Correction field paths: `fields.<name>`, `category`, `availability`,
- * `emergency_availability`, `service_areas`, `pricing_items[i]`, `credentials.<type>`.
- */
-export function draftToCanonical(draft: any, draftId: number | null): CanonicalBody {
-  const f = (name: string) => draft.fields.find((x: any) => x.field === name)?.value ?? null;
-  const emergency = ['yes', 'by_confirmation', 'no'].includes(f('emergency_availability')) ? f('emergency_availability') : 'unknown';
-  return {
-    draft_id: draftId,
-    fields: {
-      company_name: f('company_name'), contact_name: f('contact_name'), contact_email: f('contact_email'),
-      contact_phone: f('contact_phone'),
-      w9_received: draft.informational.w9_mentioned, agreement_accepted: draft.informational.agreement_mentioned,
-    },
-    service_areas: draft.service_areas.map((a: any) => ({ area: a.area, source_quote: a.source_quote })),
-    services: [{ category: f('category'), availability_text: f('availability'), emergency, pricing_items: structuredClone(draft.pricing_items) }],
-    credentials: draft.credentials.map((c: any) => ({ ...c })),
-    corrections: [],
-  };
 }
