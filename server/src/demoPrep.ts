@@ -1,5 +1,5 @@
 /**
- * `npm run demo:prep`: recording setup in one command (see docs/recording-script.md).
+ * `npm run demo:prep`: recording setup in one command.
  *  1. reset the dev DB (same as `npm run seed`),
  *  2. VN-003 learning data: v1 draft (controlled mistake) -> staff correction -> v2 draft (same flow as `npm run learn`),
  *  3. vendor A submits the injection packet VN-001-INJ.

@@ -76,7 +76,7 @@ The access rules and the vendor intake screen depend on it.
 ## Left out on purpose
 Renewal reminders for expiring credentials: outside the single workflow; needs scheduling and notification decisions.
 
-## Verified results (real output, clean clone of commit 89c550d, Node v22.22.0, npm 10.9.4)
+## Verified results (real output, clean clone of commit 108496c (tested as 89c550d; same code, renumbered when a local-only file was removed from history), Node v22.22.0, npm 10.9.4)
 ```
 $ cp .env.example .env && npm install       -> found 0 vulnerabilities
 $ npm run seed
