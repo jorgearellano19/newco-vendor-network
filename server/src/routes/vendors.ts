@@ -1,8 +1,11 @@
 import { Router } from 'express';
+import fs from 'node:fs';
+import path from 'node:path';
 import { z } from 'zod';
+import { ROOT } from '../config.js';
 import type { DB } from '../db/index.js';
 import type { Policy } from '../policy/loadPolicy.js';
-import type { Extractor } from '../extractor/index.js';
+import type { Extractor, ExtractResult } from '../extractor/index.js';
 import { runExtraction } from '../extractor/index.js';
 import { fixturePackets } from '../extractor/fixture-adapter.js';
 import { authorizeVendor, requireStaff } from '../auth.js';
@@ -16,6 +19,13 @@ export function vendorRoutes(db: DB, policy: Policy, extractor: Extractor) {
   const r = Router();
   const guard = authorizeVendor(db);
   const fixtures = fixturePackets();
+
+  const insertDraft = (packetId: string, x: ExtractResult, now: string) => Number(db.prepare(
+    `INSERT INTO ai_drafts (packet_id, mode, prompt_version, model, simulated, controlled_mistake, draft_json, trace_json, created_at)
+     VALUES (?,?,?,?,?,?,?,?,?)`).run(packetId, x.mode, x.promptVersion, x.model ?? null, x.simulated ? 1 : 0,
+    x.controlledMistake ? 1 : 0, JSON.stringify(x.draft),
+    x.trace === undefined && x.toolChosenByModel === undefined ? null : JSON.stringify({ toolChosenByModel: x.toolChosenByModel ?? null, trace: x.trace ?? null }),
+    now).lastInsertRowid);
 
   r.get('/vendors', (req, res) => {
     const rows = req.user!.role === 'staff'
@@ -55,13 +65,7 @@ export function vendorRoutes(db: DB, policy: Policy, extractor: Extractor) {
       db.prepare('INSERT INTO intake_packets (id, vendor_id, source_type, raw_text, submitted_by, created_at, extraction_error) VALUES (?,?,?,?,?,?,?)')
         .run(packetId, vendorId, source_type, raw_text, req.user!.id, now, outcome.ok ? null : outcome.error);
       if (!outcome.ok) return null;
-      const x = outcome.result;
-      return Number(db.prepare(
-        `INSERT INTO ai_drafts (packet_id, mode, prompt_version, model, simulated, controlled_mistake, draft_json, trace_json, created_at)
-         VALUES (?,?,?,?,?,?,?,?,?)`).run(packetId, x.mode, x.promptVersion, x.model ?? null, x.simulated ? 1 : 0,
-        x.controlledMistake ? 1 : 0, JSON.stringify(x.draft),
-        x.trace === undefined && x.toolChosenByModel === undefined ? null : JSON.stringify({ toolChosenByModel: x.toolChosenByModel ?? null, trace: x.trace ?? null }),
-        now).lastInsertRowid);
+      return insertDraft(packetId, outcome.result, now);
     })();
 
     res.status(201).json({
@@ -84,6 +88,23 @@ export function vendorRoutes(db: DB, policy: Policy, extractor: Extractor) {
       vendor_id: vendorId, vendor_status: status,
       packets: packets.map((p) => (isStaff ? { ...p, drafts: (drafts.all(p.id) as any[]).map((d) => ({ ...d, simulated: !!d.simulated, controlled_mistake: !!d.controlled_mistake })) } : p)),
     });
+  });
+
+  /**
+   * Staff-only: re-run the extractor on a stored packet with an explicit prompt version (learning demo v1 -> v2).
+   * Adds a new draft; the packet (incl. extraction_error) is never modified. Failure -> 502, nothing stored.
+   */
+  r.post('/packets/:packetId/drafts', requireStaff, async (req, res) => {
+    const packet = db.prepare('SELECT id, raw_text FROM intake_packets WHERE id = ?').get(req.params.packetId) as { id: string; raw_text: string } | undefined;
+    if (!packet) return res.status(404).json({ error: 'not_found' });
+    const v = typeof req.body?.prompt_version === 'string' ? req.body.prompt_version : '';
+    if (!/^v\d+$/.test(v) || !fs.existsSync(path.join(ROOT, `prompts/extract.${v}.md`)))
+      return res.status(422).json({ error: 'unknown_prompt_version' });
+    const outcome = await runExtraction(extractor, { packetId: packet.id, text: packet.raw_text, promptVersion: v });
+    if (!outcome.ok) return res.status(502).json({ error: outcome.error });
+    const draftId = insertDraft(packet.id, outcome.result, auditNow());
+    res.status(201).json({ draft_id: draftId, prompt_version: outcome.result.promptVersion, mode: outcome.result.mode,
+      simulated: outcome.result.simulated, controlled_mistake: !!outcome.result.controlledMistake });
   });
 
   r.get('/drafts/:draftId', requireStaff, (req, res) => {

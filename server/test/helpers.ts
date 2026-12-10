@@ -3,6 +3,7 @@ import request from 'supertest';
 import { openDb } from '../src/db/index.js';
 import { seedDb } from '../src/seedData.js';
 import { createApp } from '../src/app.js';
+import type { Extractor } from '../src/extractor/index.js';
 import { draftToCanonical, type CanonicalBody } from '@newco/shared';
 export type { CanonicalBody };
 
@@ -15,10 +16,10 @@ export const PACKETS: Record<string, FixturePacket> = Object.fromEntries(
 export const POLICY = fixture('demo_policy.json');
 
 /** Fresh in-memory DB + app per test file (fixture extractor, PROMPT_VERSION=v2 via vitest env). */
-export function makeTestApp() {
+export function makeTestApp(opts: { extractor?: Extractor } = {}) {
   const db = openDb(':memory:');
   seedDb(db);
-  const app = createApp({ db });
+  const app = createApp({ db, extractor: opts.extractor });
   const tokenOf = (userId: string) =>
     (db.prepare('SELECT token FROM sessions WHERE user_id = ?').get(userId) as { token: string }).token;
   const as = (userId: string) => ({ Authorization: `Bearer ${tokenOf(userId)}` });

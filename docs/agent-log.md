@@ -19,6 +19,12 @@ Fill during the work. Each bullet: task -> result -> my verification/decision.
   vendors get `draft_created` but no draft_id; audit timestamps via clock.ts only (policy uses as_of_date).
   Added `VN-001-INJ` draft to fixtures/drafts.v2.json (VN-001 + suspicious_instruction flag).
   Check: throwaway probe test confirmed each 422 fails for the intended reason (zero amount, missing reason), then deleted.
+- Implementation: prompt #5 extractor -> extractor.test.ts (10 tests) written first: 7 passed immediately (fallback +
+  quote check already built in #4), 3 redraft tests red -> added staff-only `POST /api/packets/:id/drafts {prompt_version}` -> 44/44.
+  Decisions: re-run failure -> 502 and the packet is untouched (extraction_error describes the original intake only);
+  prompt_version must match /^v\d+$/ AND prompts/extract.<v>.md must exist (blocks path tricks); fixture v1 has only VN-003,
+  other packets fall back to v2 and the draft is labeled v2 (honest label, not the requested version).
+  Failure cases covered: adapter throws, schema-invalid output, timeout (LIVE_TIMEOUT_MS), FORCE_EXTRACTOR_FAILURE.
 - Testing: prompt #3 tests-first -> access/pricing/credentials test files (29 new tests) written before any route/policy code;
   run shows 15 failed + 14 skipped (beforeAll failed), all from 404 routes or missing policy modules.
   One failure was a bug in my own test helper (`accept()` returned a Promise without `.expect`); fixed before committing.
