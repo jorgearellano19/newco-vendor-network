@@ -248,7 +248,7 @@ export function Review({ vendorId, onVendorChange }: { vendorId: string | null; 
 
       {packet && (
         <div className="review">
-          <div>
+          <div className="review-side">
             <h3>Original packet {packet.id}</h3>
             <PacketText text={packet.raw_text} quote={focusQuote} />
             {draft && draft.draft.flags.length > 0 && <>
