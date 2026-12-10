@@ -25,6 +25,19 @@ Fill during the work. Each bullet: task -> result -> my verification/decision.
   prompt_version must match /^v\d+$/ AND prompts/extract.<v>.md must exist (blocks path tricks); fixture v1 has only VN-003,
   other packets fall back to v2 and the draft is labeled v2 (honest label, not the requested version).
   Failure cases covered: adapter throws, schema-invalid output, timeout (LIVE_TIMEOUT_MS), FORCE_EXTRACTOR_FAILURE.
+- Implementation: prompt #6 UI -> login, intake, review, approved screens (React, no router/UI lib). Draft diff moved to
+  shared/ so the review screen shows "reason required" with the same paths the server enforces; pricing lines formatted
+  by one shared formatPricing (one line per item, minimums shown as quantities, quote_required shows no amount).
+  Intake has a "use sample packet" shortcut (fixture JSON imported by Vite) for the demo; text is still stored as submitted.
+  Bug found while running it: the preview tool injects PORT=5173, so the API bound to the web port.
+  Fix: API reads API_PORT (default 3001), .env.example renamed PORT -> API_PORT, Vite strictPort + proxy uses API_PORT.
+- Review: browser walk-through (built-in browser, fixture mode, fresh seed) -> verified: vendor A intake VN-001; staff review
+  shows SIMULATED banner, flags, quotes, focus highlights quote in packet; accept -> approve 422 INSURANCE+LICENSE unverified;
+  verify both -> approve 200 -> approved list shows 4 pricing lines as stated; unknown text -> PKT-0001 extraction_error
+  banner + empty manual form; VN-003 re-run v1 -> CONTROLLED MISTAKE banner + 355; correction without reason blocked,
+  with reason saved (DB row checked: original from server draft, actor u-staff); VN-003 verify -> still blocked (expired).
+  Every input/select has a label (checked via el.labels); Tab order follows layout with visible focus ring.
+  Layout fix: review page overflowed at 1024px -> grid column min-width 0 + horizontal scroll inside the form column.
 - Testing: prompt #3 tests-first -> access/pricing/credentials test files (29 new tests) written before any route/policy code;
   run shows 15 failed + 14 skipped (beforeAll failed), all from 404 routes or missing policy modules.
   One failure was a bug in my own test helper (`accept()` returned a Promise without `.expect`); fixed before committing.

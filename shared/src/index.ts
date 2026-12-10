@@ -1,6 +1,8 @@
 // Types shared by server and web. Consumed as TS source (tsx / Vite), no build step.
 export * from './draft.js';
 export * from './canonical.js';
+export * from './diff.js';
+export * from './format.js';
 
 export type Role = 'vendor' | 'staff';
 

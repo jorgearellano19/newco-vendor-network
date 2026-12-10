@@ -8,6 +8,6 @@ export const ROOT = path.resolve(fileURLToPath(new URL('../../', import.meta.url
 try { process.loadEnvFile(path.join(ROOT, '.env')); } catch { /* fixture defaults apply */ }
 
 export const config = {
-  port: Number(process.env.PORT ?? 3001),
+  port: Number(process.env.API_PORT ?? 3001),
   dbPath: path.resolve(ROOT, process.env.DB_PATH ?? './data/app.db'),
 };
