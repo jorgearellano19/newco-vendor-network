@@ -40,7 +40,9 @@ or conflicting information. Staff correct values (each change needs a reason and
 Approval stays blocked until the policy is met. The approved list shows each price line exactly as stated.
 
 ## Actual time
-**TODO (Jorge):** total and breakdown from `docs/time-log.md`.
+**6 h (360 min), the cap.** 5 h 27 min in the coding session (11:18-16:45, from the session log; time between prompts spent
+reading and checking output counted in full), plus 33 min for reading the brief, the kickoff email, the Loom and submission.
+Breakdown in `docs/time-log.md`.
 
 ## Key decisions
 - **The server enforces the rules, not the UI.** Only staff edit, verify and approve. Vendors see their own packets and status;
@@ -129,7 +131,7 @@ Unfinished: the AI call runs inside the submit request (up to 90 s); price flags
   correction saved when v1 was right, and a free-text category the API rejects -> both fixed with tests.
 - **Review:** browser walk-through with DB rows checked -> port clash and layout overflow fixed. Code review -> a save without the
   draft skipped the correction log, and invented amounts passed the quote check -> both fixed test-first.
-- **Handoff:** README from `docs/agent-log.md` and real output from a clean clone -> I verified the commands; times are mine to fill.
+- **Handoff:** README from `docs/agent-log.md` and real output from a clean clone -> I verified the commands; I filled in the time log from the session log.
 
 **Edit-and-check trace.** Task: the learning script must not store a false correction reason. Diff: `server/src/learning.ts:70-79`
 (correct only if v1's kind/basis/amounts differ), `server/test/learning.test.ts:40` (regression test). Check: `npm test` first
