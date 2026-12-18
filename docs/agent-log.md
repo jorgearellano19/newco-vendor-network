@@ -100,6 +100,15 @@ Fill during the work. Each bullet: task -> result -> my verification/decision.
 - Review:
 - Handoff:
 
+- Change after submission: Plumbing as a license-required category, end to end (2026-12-18). Plan + 6 questions first;
+  answers: edit the policy file in place, UI demo too, cover missing/needs_review/expired/unverified, unknown-category
+  example -> Roofing, keep US "license", update spec/README. Tests first: plumbing.test.ts red (15 failing incl. vendor count)
+  -> policy entries -> pure tests green -> VN-004 packet + v2 fixture draft + vendor-004/u-vendor-d -> 94/94.
+  Decisions: no code change in evaluateApproval (already policy-driven, case-insensitive); VN-004 text is synthetic and
+  states no license, so the AI draft carries a `missing` flag for credentials.license; no v1 fixture draft (v1 falls back
+  to v2, labeled v2); seed count tests updated (5 users, 4 vendors). Browser check on a throwaway instance (scratch DB,
+  ports 3011/5183) so the running dev server and data/app.db were untouched: approve -> "LICENSE ... (is missing)", approved list empty.
+
 ## Suggestion I changed or rejected
 - Agent suggested: do post-review items 1-4 (clean-clone rerun, demo:prep, tool calls in the LIVE banner, block verify on
   unsaved edits), then check the time log before item 5 (review form shows the saved record after a reload).

@@ -7,7 +7,7 @@ Node 22, npm 10. Fixture mode needs no keys.
 cp .env.example .env
 npm install
 npm run seed             # reset DB: users, sessions, vendors (packets come in through the app)
-npm test                 # 80 tests, in-memory DB, fixture mode
+npm test                 # 94 tests, in-memory DB, fixture mode
 npm run dev              # web http://localhost:5173   api http://localhost:3001
 ```
 ```bash
@@ -16,7 +16,7 @@ npm run learn                      # VN-003: v1 draft -> staff correction via AP
 npm run trace:live -- VN-003       # live model run through the Claude CLI; writes docs/trace.json
 EXTRACTOR_MODE=live npm run learn  # learning flow with real model runs; writes docs/learning.live.txt
 ```
-**Demo logins:** `u-vendor-a` (Tide HVAC), `u-vendor-b` (Marsh Garden), `u-staff` (reviewer); `u-vendor-c` is test-only.
+**Demo logins:** `u-vendor-a` (Tide HVAC), `u-vendor-b` (Marsh Garden), `u-vendor-d` (Harbor Pipe, plumbing), `u-staff` (reviewer); `u-vendor-c` is test-only.
 
 **Model config** (`.env.example`): `EXTRACTOR_MODE=fixture|live`, `PROMPT_VERSION=v1|v2`, `LIVE_MODEL` (empty = CLI default),
 `CLI_MAX_TURNS=4`, `LIVE_TIMEOUT_MS=90000`, `FORCE_EXTRACTOR_FAILURE=true` (demo of the manual form).
@@ -68,6 +68,14 @@ The access rules and the vendor intake screen depend on it.
 
 ## Left out on purpose
 Renewal reminders for expiring credentials: outside the single workflow, and it needs scheduling and notification decisions.
+
+## Change after submission: Plumbing (license required)
+`fixtures/demo_policy.json` adds `Plumbing` to `service_categories` and `license_required_categories` (and to the license
+requirement line). No policy code changed: approval, the save check and the review dropdown already read the policy.
+New synthetic packet VN-004 (Harbor Pipe, no license stated) with its v2 fixture draft, seeded `vendor-004` / `u-vendor-d`.
+`server/test/plumbing.test.ts` proves an unlicensed plumbing vendor cannot be approved (missing, needs_review, expired,
+unverified), with a valid-license control. The old "unknown category" test example is now `Roofing`. 94 tests pass.
+The results below are from before this change.
 
 ## Verified results (clean clone of 108496c, Node 22.22.0, npm 10.9.4)
 ```

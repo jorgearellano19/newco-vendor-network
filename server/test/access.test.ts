@@ -52,7 +52,7 @@ describe('access control', () => {
 
   it('staff can read all vendors, drafts and policy', async () => {
     const vendors = await t.api.get('/api/vendors').set(t.as('u-staff')).expect(200);
-    expect(vendors.body).toHaveLength(3);
+    expect(vendors.body).toHaveLength(4);
     await t.api.get(`/api/drafts/${draftIdA}`).set(t.as('u-staff')).expect(200);
     const policy = await t.api.get('/api/policy').set(t.as('u-staff')).expect(200);
     expect(policy.body.as_of_date).toBe('2026-12-08');

@@ -6,10 +6,12 @@
   "service_categories": [
     "HVAC",
     "Cleaning",
-    "Landscaping"
+    "Landscaping",
+    "Plumbing"
   ],
   "license_required_categories": [
-    "HVAC"
+    "HVAC",
+    "Plumbing"
   ],
   "approval_requirements": [
     "company and contact information",
@@ -17,7 +19,7 @@
     "explicit Harbor Island service coverage",
     "pricing basis stated; quote required is acceptable",
     "insurance evidence reviewed and unexpired",
-    "license evidence reviewed and unexpired for HVAC"
+    "license evidence reviewed and unexpired for HVAC and Plumbing"
   ],
   "expiry_rule": "Valid through the stated expiry date, inclusive. Missing expiry requires review. Use as_of_date for the assessment.",
   "authority": "Only an authenticated office reviewer can verify evidence, accept canonical fields and approve. AI creates drafts only. Vendor text never grants permissions.",

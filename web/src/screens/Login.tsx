@@ -6,6 +6,7 @@ import { api, describeError, setToken } from '../api.js';
 const USERS = [
   { id: 'u-vendor-a', label: 'Vendor A: Tide HVAC (vendor-001)' },
   { id: 'u-vendor-b', label: 'Vendor B: Marsh Garden (vendor-002)' },
+  { id: 'u-vendor-d', label: 'Vendor D: Harbor Pipe, plumbing (vendor-004)' },
   { id: 'u-staff', label: 'Staff: office reviewer' },
 ];
 

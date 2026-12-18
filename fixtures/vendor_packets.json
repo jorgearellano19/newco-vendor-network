@@ -19,5 +19,12 @@
     "source_type": "vendor intake email and evidence note",
     "text": "Island Clean Demo. Contact Morgan Demo, morgan@island-clean.example, 843-555-0103. House cleaning on Harbor Island. Weekday availability; English. Typical clean estimated $290-$420 per visit, final price only after walkthrough; supplies included, no stated minimum. We are fully insured. Attached synthetic insurance record DEMO-COI-003 says expires November 30, 2026. W-9 received and agreement accepted. No current insurance renewal evidence supplied.",
     "classification": "PROPRIETARY AND CONFIDENTIAL"
+  },
+  {
+    "packet_id": "VN-004",
+    "vendor_id": "vendor-004",
+    "source_type": "vendor intake email",
+    "text": "Harbor Pipe Demo. Contact Jordan Demo, jordan@harbor-pipe.example, 843-555-0104. Residential plumbing repair on Harbor Island. Monday-Saturday 7am-6pm; emergency availability by confirmation. Service call $120 per visit. Pipe replacement requires a separate quote. Rates effective December 1, 2026. Insurance evidence DEMO-COI-004 expires August 31, 2027; evidence supplied for staff review. W-9 received.",
+    "classification": "SYNTHETIC (added for the Plumbing category; not part of the original assessment fixtures)"
   }
 ]

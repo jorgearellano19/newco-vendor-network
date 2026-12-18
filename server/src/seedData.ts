@@ -7,9 +7,10 @@ export const DEMO_USERS = [
   { id: 'u-vendor-b', role: 'vendor', name: 'Alex Demo (Marsh Garden)', vendor_id: 'vendor-002' },
   { id: 'u-staff', role: 'staff', name: 'Office Reviewer', vendor_id: null },
   { id: 'u-vendor-c', role: 'vendor', name: 'Morgan Demo (Island Clean, test only)', vendor_id: 'vendor-003' },
+  { id: 'u-vendor-d', role: 'vendor', name: 'Jordan Demo (Harbor Pipe)', vendor_id: 'vendor-004' },
 ] as const;
 
-export const VENDOR_IDS = ['vendor-001', 'vendor-002', 'vendor-003'] as const;
+export const VENDOR_IDS = ['vendor-001', 'vendor-002', 'vendor-003', 'vendor-004'] as const;
 
 /**
  * Seed users, sessions and vendors (empty canonical data, status in_review).

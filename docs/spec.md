@@ -14,6 +14,7 @@ Vendor status: `in_review` -> `approved`. Any canonical edit after approval rese
 | u-vendor-b | vendor | vendor-002 | Marsh Garden (VN-002) |
 | u-staff | staff | null | office reviewer |
 | u-vendor-c | vendor | vendor-003 | TEST ONLY (VN-003), not in demo login |
+| u-vendor-d | vendor | vendor-004 | Harbor Pipe, plumbing (VN-004, added after submission) |
 
 Auth: `POST /api/demo-login {user_id}` -> `{token}`; requests send `Authorization: Bearer <token>`.
 Tokens are seeded rows in `sessions`. No signup or passwords. 401 if missing/invalid.
@@ -109,7 +110,7 @@ Success sets `fields_accepted_by/at`. Verify sets `verified_by/at` for that cred
 3. `SERVICE_AREA`: an area equal (case-insensitive) to `target_service_area` exists. "Mainland District" alone fails.
 4. `PRICING`: every service has >=1 pricing item with a valid basis; non-quote items have an amount; `quote_required` is acceptable.
 5. `INSURANCE`: credential status must be `valid`.
-6. `LICENSE`: if any service category is in `license_required_categories` (HVAC), license status must be `valid`.
+6. `LICENSE`: if any service category is in `license_required_categories` (HVAC, Plumbing), license status must be `valid`.
 7. `FIELDS_ACCEPTED`: `fields_accepted_by` set (staff accepted canonical fields).
 W-9 and agreement never block.
 
@@ -119,6 +120,8 @@ Derived credential status (first match wins):
 
 Expected on fixtures: VN-001 blocked until license+insurance verified, then approvable. VN-002 approvable after insurance verified
 (license not required). VN-003 blocked: insurance `expired` even if staff verified, despite "fully insured".
+VN-004 (Plumbing, packet states no license) blocked with `LICENSE` (`missing`) after insurance verified; also blocked when a
+staff-added license is `needs_review`, `expired` or `unverified`; approvable only with a valid license.
 
 ## 6. Extractor
 ```ts
@@ -171,6 +174,7 @@ Accessibility: label every control, visible focus, full keyboard path, errors vi
 2. `pricing.test`: submit VN-001/002/003 via API, staff accept, read DB: VN-001 hourly 175 + minimum 1 hour + fee 65 per_visit + quote_required (amounts NULL, not 0);
    VN-002 starting_at 95 per_visit + minimum 2 visits/month + quote_required; VN-003 estimate_range 290..420, no collapsed midpoint; `raw_text` identical to fixture; `source_quote` persisted.
 3. `credentials.test`: VN-003 insurance expired -> approve 422 `INSURANCE` even after verify; VN-001 unverified license -> 422; license row missing -> 422; expiry == as_of -> valid; missing expiry -> 422 `needs_review`; VN-001 fully verified + accepted -> 200 and appears in `/api/approved`.
+4. `plumbing.test`: Plumbing is in `service_categories` and `license_required_categories`; pure `evaluateApproval` -> only `LICENSE` unmet for missing / needs_review / expired / unverified; VN-004 via API -> 422 `LICENSE` for each status, stays `in_review`, not in `/api/approved`; control: valid license -> 200.
 Optional if time remains: extractor failure -> 201 with `extraction_error`, manual canonical save still works.
 
 ## 9. Learning demo (VN-003)

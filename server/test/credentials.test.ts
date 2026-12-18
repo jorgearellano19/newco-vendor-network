@@ -45,7 +45,7 @@ describe('evaluateApproval (pure)', () => {
   it('each rule reports its own code', async () => {
     const cases: [string, (a: any) => void][] = [
       ['COMPANY_CONTACT', (a) => { a.contact_email = null; }],
-      ['CATEGORY', (a) => { a.services[0].category = 'Plumbing'; }],
+      ['CATEGORY', (a) => { a.services[0].category = 'Roofing'; }],
       ['CATEGORY', (a) => { a.services = []; }],
       ['SERVICE_AREA', (a) => { a.service_areas = [{ area: 'Mainland District' }]; }],
       ['PRICING', (a) => { a.services[0].pricing_items = [{ kind: 'rate', basis: 'hourly', amount_low: null, amount_high: null }]; }],
